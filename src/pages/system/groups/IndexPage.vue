@@ -72,7 +72,7 @@ const visible = ref<boolean>(false);
 const memberVisible = ref<boolean>(false);
 const roleVisible = ref<boolean>(false);
 const groupMembers = ref<Array<string>>([]);
-const groupRoles = ref<Array<string>>([]);
+const groupRoles = ref<Array<number>>([]);
 const members = ref<Array<User>>([]);
 const roles = ref<Array<Role>>([]);
 
@@ -193,7 +193,7 @@ async function loadGroupUsers(id: number) {
 async function loadGrouRoles(id: number) {
   try {
     const res = await retrieveGroupRoles(id);
-    groupRoles.value = res.data.map((item: Role) => item.id);
+    groupRoles.value = res.data.map((item: { roleId: number }) => item.roleId);
   } catch (error) {
     groupRoles.value = [];
 

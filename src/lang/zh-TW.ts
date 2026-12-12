@@ -54,6 +54,7 @@ export default {
     status: "狀態",
     statusCode: "狀態碼",
     startTime: "開始時間",
+    lastExecuteTime: "上次執行時間",
     nextExecuteTime: "下次執行時間",
     duration: "耗時",
     response: "響應",
