@@ -39,8 +39,7 @@ for (let i = 1; i < 28; i++) {
     members: users.filter(
       (item, index) => item.enabled && index < randomInt(5)
     ),
-    roles: roles.filter((item, index) => item.enabled && index < randomInt(5)),
-    enabled: i % 3 > 0
+    roles: roles.filter((item, index) => item.enabled && index < randomInt(5))
   };
   datas.push(row);
 }

@@ -7,5 +7,4 @@ export interface Group extends AudtiMetadata {
   superiorId: number | null;
   members?: User[];
   roles?: Role[];
-  enabled?: boolean;
 }

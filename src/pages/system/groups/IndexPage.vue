@@ -313,54 +313,6 @@ function saveRow(row?: Group) {
 }
 
 /**
- * 启用
- * @param row 数据
- */
-async function enableRow(row: Group) {
-  const id = row.id;
-  if (!id) return;
-
-  try {
-    const res = await enableGroup(id);
-    if (res.data) {
-      row.enabled = true;
-    }
-    ElMessage.success(t("message.success", { action: t("action.enable") }));
-  } catch (error) {
-    ElMessage.error(t("message.error", { action: t("action.enable") }));
-    throw error;
-  }
-}
-
-/**
- * 停用
- * @param row 数据
- */
-async function disableRow(row: Group) {
-  const id = row.id;
-  if (!id) return;
-
-  await ElMessageBox.confirm(t("tips.disableWarning"), t("tips.confirm"), {
-    showCancelButton: false,
-    confirmButtonType: "danger",
-    confirmButtonClass: "w-full",
-    confirmButtonText: t("tips.disableButtonText"),
-    type: "warning"
-  }).then(async () => {
-    try {
-      const res = await disableGroup(id);
-      if (res.data) {
-        row.enabled = false;
-      }
-      ElMessage.success(t("message.success", { action: t("action.disable") }));
-    } catch (error) {
-      ElMessage.error(t("message.error", { action: t("action.disable") }));
-      throw error;
-    }
-  });
-}
-
-/**
  * 表单提交
  */
 async function onSubmit(formEl: FormInstance) {
@@ -700,18 +652,6 @@ async function onAuthorizeSubmit() {
               </ElPopover>
             </template>
           </ElTableColumn>
-          <ElTableColumn prop="enabled" :label="$t('label.enabled')" sortable>
-            <template #default="{ row }">
-              <ElBadge
-                is-dot
-                :type="row.enabled ? 'success' : 'info'"
-                class="mr-1"
-              />
-              <ElText :type="row.enabled ? 'success' : 'info'">{{
-                row.enabled ? $t("label.yes") : $t("label.no")
-              }}</ElText>
-            </template>
-          </ElTableColumn>
           <ElTableColumn :label="$t('label.actions')" width="250">
             <template #default="{ row }">
               <ElButton
@@ -751,36 +691,6 @@ async function onAuthorizeSubmit() {
                   />{{ $t("action.more") }}
                 </ElButton>
                 <template #dropdown>
-                  <ElDropdownItem
-                    v-if="row.enabled && hasAction($route.name, 'disable')"
-                  >
-                    <ElButton
-                      title="disable"
-                      :type="actionTypes['disable']"
-                      link
-                      @click="disableRow(row)"
-                    >
-                      <Icon
-                        :icon="actionIcon('disable')"
-                        width="1.25em"
-                        height="1.25em"
-                      />{{ $t("action.disable") }}
-                    </ElButton>
-                  </ElDropdownItem>
-                  <ElDropdownItem v-else-if="hasAction($route.name, 'enable')">
-                    <ElButton
-                      title="enable"
-                      :type="actionTypes['enable']"
-                      link
-                      @click="enableRow(row)"
-                    >
-                      <Icon
-                        :icon="actionIcon('enable')"
-                        width="1.25em"
-                        height="1.25em"
-                      />{{ $t("action.enable") }}
-                    </ElButton>
-                  </ElDropdownItem>
                   <ElDropdownItem v-if="hasAction($route.name, 'member')">
                     <ElButton
                       title="members"
