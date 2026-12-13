@@ -557,7 +557,7 @@ function handleInputConfirm() {
           </ElFormItem>
         </ElCol>
       </ElRow>
-      <ElRow :gutter="20">
+      <ElRow :gutter="20" v-if="!form.count || form.count === 0">
         <ElCol>
           <ElFormItem :label="$t('label.actions')" prop="actions">
             <div class="inline-flex flex-wrap gap-2">
