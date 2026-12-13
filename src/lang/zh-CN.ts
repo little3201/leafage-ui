@@ -54,6 +54,7 @@ export default {
     status: "状态",
     statusCode: "状态码",
     startTime: "开始时间",
+    lastExecuteTime: "上次执行时间",
     nextExecuteTime: "下次执行时间",
     duration: "耗时",
     record: "日志",

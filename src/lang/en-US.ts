@@ -54,6 +54,7 @@ export default {
     status: "Status",
     statusCode: "Response Code",
     startTime: "Started Time",
+    lastExecuteTime: "Last Execute Time",
     nextExecuteTime: "Next Execute Time",
     duration: "Duration",
     response: "Response",
