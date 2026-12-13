@@ -9,6 +9,12 @@ export const SERVER_URL = {
   LOGIN: "/login", // login
   LOGOUT: "/logout", // 登出
 
+  SCHEDULER: SERVER_PREFIX.HYPERVISOR.concat("/schedulers"), // 任务管理
+  SCHEDULER_LOG: SERVER_PREFIX.HYPERVISOR.concat("/scheduler-logs"), // 调度日志
+
+  AUDIT_PATROL: SERVER_PREFIX.HYPERVISOR.concat("/audit-patrols"), // 审计人员
+  AUDIT_LOG: SERVER_PREFIX.HYPERVISOR.concat("/audit-logs"), // 审计日志
+
   // auth
   USER: SERVER_PREFIX.AUTH.concat("/users"), // 用户
   ROLE: SERVER_PREFIX.AUTH.concat("/roles"), // 角色
@@ -16,18 +22,11 @@ export const SERVER_URL = {
   GROUP: SERVER_PREFIX.AUTH.concat("/groups"), // 分组
   MESSAGE: SERVER_PREFIX.AUTH.concat("/messages"), // 消息
   MESSAGE_INBOX: SERVER_PREFIX.AUTH.concat("/message-inbox"), // 我的消息
-  AUDIT_PATROL: SERVER_PREFIX.AUTH.concat("/audit-patrols"), // 审计人员
-  AUDIT_LOG: SERVER_PREFIX.AUTH.concat("/audit-logs"), // 审计日志
 
   // hypervisor
   DICTIONARY: SERVER_PREFIX.HYPERVISOR.concat("/dictionaries"), // 字典
-  // logs
   ACCESS_LOG: SERVER_PREFIX.HYPERVISOR.concat("/access-logs"), // 访问日志
   OPERATION_LOG: SERVER_PREFIX.HYPERVISOR.concat("/operation-logs"), // 操作日志
-
-  SCHEDULER: SERVER_PREFIX.HYPERVISOR.concat("/schedulers"), // 任务管理
-  SCHEDULER_LOG: SERVER_PREFIX.HYPERVISOR.concat("/scheduler-logs"), // 调度日志
-
   CALENDAR_EVENT: SERVER_PREFIX.HYPERVISOR.concat("/calendar-events"), // 日历事件
   // regions
   REGION: SERVER_PREFIX.HYPERVISOR.concat("/regions"), // 行政区划
