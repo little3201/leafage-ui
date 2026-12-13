@@ -193,7 +193,7 @@ async function loadGroupUsers(id: number) {
 async function loadGrouRoles(id: number) {
   try {
     const res = await retrieveGroupRoles(id);
-    groupRoles.value = res.data.map((item: { roleId: number }) => item.roleId);
+    groupRoles.value = res.data.map((item: Role) => item.id);
   } catch (error) {
     groupRoles.value = [];
 

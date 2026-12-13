@@ -45,7 +45,7 @@ export default {
     request: {
       body: "Request Body"
     },
-    operator: "Operator",
+    operateBy: "Operator",
     operatedAt: "Operated At",
     module: "Module",
     sessionId: "Session ID",

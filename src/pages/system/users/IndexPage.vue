@@ -46,7 +46,7 @@ const saveLoading = ref<boolean>(false);
 const visible = ref<boolean>(false);
 
 const roleVisible = ref<boolean>(false);
-const userRoles = ref<Array<string>>([]);
+const userRoles = ref<Array<number>>([]);
 const roles = ref<Array<Role>>([]);
 
 const importLoading = ref<boolean>(false);

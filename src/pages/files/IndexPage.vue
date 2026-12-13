@@ -516,7 +516,7 @@ function onUploadError() {
               }}
             </template>
           </ElTableColumn>
-          <ElTableColumn :label="$t('label.actions')" width="290">
+          <ElTableColumn :label="$t('label.actions')" width="190">
             <template #default="{ row }">
               <ElButton
                 v-if="hasAction($route.name, 'remove')"

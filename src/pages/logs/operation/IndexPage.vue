@@ -272,7 +272,7 @@ async function clearRows() {
           {{ row.duration ? formatDuration(row.duration) : "-" }}
         </template>
       </ElTableColumn>
-      <ElTableColumn prop="operator" :label="$t('label.operator')" sortable />
+      <ElTableColumn prop="operateBy" :label="$t('label.operateBy')" sortable />
       <ElTableColumn
         show-overflow-tooltip
         prop="operatedAt"
@@ -365,8 +365,8 @@ async function clearRows() {
       <ElDescriptionsItem :label="$t('label.duration')">
         {{ data.duration ? formatDuration(data.duration) : "-" }}
       </ElDescriptionsItem>
-      <ElDescriptionsItem :label="$t('label.operator')" :span="3">{{
-        data.operator
+      <ElDescriptionsItem :label="$t('label.operateBy')" :span="3">{{
+        data.operateBy
       }}</ElDescriptionsItem>
       <ElDescriptionsItem :label="$t('label.operatedAt')" :span="3">
         {{
