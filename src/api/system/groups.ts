@@ -80,24 +80,6 @@ export const modifyGroup = (id: number, row: Group) => {
 };
 
 /**
- * Enable an existing row
- * @param id Row ID
- * @returns Enable result
- */
-export const enableGroup = (id: number) => {
-  return api.patch(`${SERVER_URL.GROUP}/${id}/enable`);
-};
-
-/**
- * Disable an existing row
- * @param id Row ID
- * @returns Disable result
- */
-export const disableGroup = (id: number) => {
-  return api.patch(`${SERVER_URL.GROUP}/${id}/disable`);
-};
-
-/**
  * Remove a row
  * @param id Row ID
  * @returns Deletion status
