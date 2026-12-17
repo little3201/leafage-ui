@@ -4,7 +4,6 @@ export interface Group extends AudtiMetadata {
   name: string;
   superiorId: number | null;
   members?: User[];
-  enabled?: boolean;
 }
 
 export interface GroupMembers {

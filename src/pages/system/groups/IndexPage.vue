@@ -303,8 +303,7 @@ const loading = ref<boolean>(false);
 const initialValues: Group = {
   id: null,
   name: "",
-  superiorId: null,
-  enabled: true
+  superiorId: null
 };
 const form = ref<Group>({ ...initialValues });
 
@@ -321,7 +320,6 @@ const selected = ref([]);
 const columns: QTableColumn<Group>[] = [
   { name: "name", label: "name", align: "left", field: "name", sortable: true },
   { name: "members", label: "members", align: "center", field: "members" },
-  { name: "enabled", label: "enabled", align: "center", field: "enabled" },
   { name: "id", label: "actions", field: "id" }
 ];
 

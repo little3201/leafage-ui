@@ -4,6 +4,7 @@ import { generateCodeChallenge, generateVerifier } from "@/utils";
 
 const CLIENT_ID = import.meta.env.CLIENT_ID || "";
 const REDIRECT_URI = `${window.location.origin}/callback`;
+const SERVER_BASE_URI = import.meta.env.SERVER_BASE_URI || "";
 
 export async function signIn() {
   const codeVerifier = generateVerifier();
@@ -16,18 +17,16 @@ export async function signIn() {
     client_id: CLIENT_ID,
     redirect_uri: REDIRECT_URI,
     state: state,
-    scope: "openid profile",
+    scope: "openid profile email",
     response_type: "code",
     code_challenge: challenge,
     code_challenge_method: "S256"
   });
 
-  try {
-    const res = await api.get(SERVER_URL.AUTHORIZE, { params });
-    window.location.replace(res.request.responseURL);
-  } catch {
-    window.location.replace("/login");
-  }
+  const authorizeUrl = new URL(SERVER_BASE_URI + SERVER_URL.AUTHORIZE);
+  authorizeUrl.search = params.toString();
+
+  window.location.replace(authorizeUrl.toString());
 }
 
 export async function handleCallback() {

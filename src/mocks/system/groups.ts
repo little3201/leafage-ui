@@ -31,8 +31,7 @@ for (let i = 1; i < 28; i++) {
     id: i,
     superiorId: superiorId,
     name: "Group_" + i,
-    members: users.filter((_, index) => index < randomInt(5)),
-    enabled: i % 3 > 0
+    members: users.filter((_, index) => index < randomInt(5))
   };
   datas.push(row);
 }

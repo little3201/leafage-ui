@@ -36,6 +36,7 @@ export const pageIcons: Record<string, string> = {
   groups: "account_tree",
   users: "person",
   privileges: "admin_panel_settings",
+  roles: "person_shield",
   dictionaries: "book_3",
   logs: "lab_profile",
   operationLogs: "clinical_notes",
