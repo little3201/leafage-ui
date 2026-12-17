@@ -1,7 +1,7 @@
 import { http, HttpResponse } from "msw";
 import { SERVER_URL } from "@/constants";
 import type { User } from "@/types";
-import { applyFilters, randomInt } from "../util";
+import { applyFilters } from "../util";
 
 const datas: User[] = [];
 
@@ -13,10 +13,6 @@ for (let i = 0; i < 5; i++) {
       "admin",
     fullName: "Name_" + i,
     email: "use***" + "@**t.com",
-    status:
-      ["ACTIVE", "LOCKED", "EXPIRED", "CREDENTIALS_EXPIRED", "DISABLED"][
-        randomInt(5)
-      ] || "unknown",
     enabled: i % 2 > 0
   };
   datas.push(row);

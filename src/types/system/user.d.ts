@@ -1,19 +1,13 @@
 import type { AudtiMetadata } from "../global";
 import type { PrivilegeTreeNode } from "./privilege";
+import type { Role } from "./roles";
 
 export interface User extends AudtiMetadata {
   username: string;
   fullName: string;
   email: string;
-  status?: string;
+  roles?: Role[];
   enabled?: boolean;
-}
-
-export interface UserPrivileges {
-  id: number;
-  username: string;
-  privilegeId: number;
-  actions?: string[];
 }
 
 export interface Userinfo {

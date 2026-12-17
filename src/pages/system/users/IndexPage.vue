@@ -78,7 +78,6 @@
       row-key="id"
       v-model:pagination="pagination"
       :loading="loading"
-      :filter="filter"
       binary-state-sort
       @request="onRequest"
       class="full-width"
@@ -171,16 +170,6 @@
           </div>
         </q-td>
       </template>
-      <template v-slot:body-cell-status="props">
-        <q-td :props="props">
-          <q-badge
-            :color="userStatus[props.row.status]"
-            rounded
-            class="q-mr-sm"
-          />
-          {{ props.row.status }}
-        </q-td>
-      </template>
       <template v-slot:body-cell-enabled="props">
         <q-td :props="props">
           <q-toggle
@@ -238,12 +227,6 @@
           <q-uploader
             flat
             bordered
-            :headers="[
-              {
-                name: 'Authorization',
-                value: `Bearer ${userStore.accessToken}`
-              }
-            ]"
             :factory="onUpload"
             accept=".csv,.xls,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
           />
@@ -264,7 +247,6 @@ import {
   retrieveUsers,
   unlockUser
 } from "@/api/system/users";
-import { userStatus } from "@/constants";
 import { useUserStore } from "@/stores/user";
 import type { Filter, Pagination, User } from "@/types";
 import { exportTable, actionIcon } from "@/utils";
@@ -290,8 +272,7 @@ const initialValues: User = {
   id: null,
   username: "",
   fullName: "",
-  email: "",
-  status: ""
+  email: ""
 };
 const form = ref<User>({ ...initialValues });
 
@@ -318,13 +299,6 @@ const columns: QTableColumn<User>[] = [
     label: "email",
     align: "center",
     field: "email",
-    sortable: true
-  },
-  {
-    name: "status",
-    label: "status",
-    align: "center",
-    field: "status",
     sortable: true
   },
   { name: "enabled", label: "enabled", align: "center", field: "enabled" },

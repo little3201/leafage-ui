@@ -66,7 +66,6 @@
           row-key="id"
           :loading="loading"
           v-model:pagination="pagination"
-          :filter="filter"
           binary-state-sort
           @request="onRequest"
           class="full-width"

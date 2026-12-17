@@ -77,7 +77,7 @@ export const generateRoutes = (
     const item: RouteRecordRaw = {
       path: route.meta.path ? route.meta.path : "",
       name: route.name,
-      redirect: route.meta.redirect ? route.meta.redirect : "",
+      redirect: route.meta.redirect as string,
       component: null,
       children: []
     };
