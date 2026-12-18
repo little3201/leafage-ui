@@ -51,8 +51,8 @@
               {{ row.duration ? formatDuration(row.duration) : "" }}
             </p>
             <p
-              ><strong>{{ $t("label.operator") }}</strong>
-              {{ row.operator }}
+              ><strong>{{ $t("label.operatedBy") }}</strong>
+              {{ row.operatedBy }}
             </p>
           </div>
           <div class="row q-gutter-md">
@@ -255,7 +255,12 @@ const columns: QTableColumn<OperationLog>[] = [
   { name: "response", label: "response", align: "left", field: "response" },
   { name: "status", label: "status", align: "center", field: "status" },
   { name: "duration", label: "duration", align: "center", field: "duration" },
-  { name: "operator", label: "operator", align: "center", field: "operator" },
+  {
+    name: "operatedBy",
+    label: "operatedBy",
+    align: "center",
+    field: "operatedBy"
+  },
   {
     name: "operatedAt",
     label: "operatedAt",

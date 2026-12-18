@@ -7,7 +7,6 @@ const SERVER_PREFIX = {
 
 // 接口请求路径
 export const SERVER_URL = {
-  USERINFO: "/userinfo", // 用户信息
   TOKEN: SERVER_PREFIX.OAUTH2.concat("/token"), // token
   AUTHORIZE: SERVER_PREFIX.OAUTH2.concat("/authorize"), // 认证
   LOGOUT: "/connect/logout", // 登出

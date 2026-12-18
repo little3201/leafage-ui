@@ -6,18 +6,18 @@
           <q-card-section class="flex items-center">
             <q-avatar size="80px">
               <img
-                :src="`https://cdn.leafage.top/${userStore.username}`"
+                :src="`https://cdn.leafage.top/${user?.username}.jpg`"
                 alt="avatar"
               />
             </q-avatar>
 
             <div class="q-ml-md">
               <span class="text-subtitle2">
-                {{ userStore.fullName }}
+                {{ user?.fullName }}
               </span>
 
               <div class="text-caption">
-                <span>{{ userStore.username }}</span>
+                <span>{{ user?.username }}</span>
               </div>
             </div>
           </q-card-section>
@@ -62,8 +62,10 @@
 <script setup lang="ts">
 import { useUserStore } from "@/stores/user";
 import { ref } from "vue";
+import { storeToRefs } from "pinia";
 
 const userStore = useUserStore();
+const { user } = storeToRefs(userStore);
 
 const items = ref([
   { name: "overview", icon: "overview", router: "" },

@@ -44,7 +44,7 @@ export default {
     request: {
       body: "请求体"
     },
-    operator: "操作人",
+    operatedBy: "操作人",
     operatedAt: "操作时间",
     module: "模块",
     sessionId: "会话ID",

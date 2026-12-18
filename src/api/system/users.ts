@@ -20,12 +20,11 @@ export const retrieveUsers = (
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
+ * Fetch current user information
  * @returns Row data
  */
-export const fetchUser = (id: number) => {
-  return api.get(`${SERVER_URL.USER}/${id}`);
+export const fetchMe = () => {
+  return api.get(`${SERVER_URL.USER}/me`);
 };
 
 /**

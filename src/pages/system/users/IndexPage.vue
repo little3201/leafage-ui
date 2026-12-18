@@ -156,7 +156,7 @@
             <q-avatar size="32px">
               <img
                 alt="avatar"
-                :src="`https://cdn.leafage.top/${props.row.username}`"
+                :src="`https://cdn.leafage.top/${props.row.username}.jpg`"
               />
             </q-avatar>
             <div class="column q-ml-sm">
@@ -198,7 +198,7 @@
             round
             color="primary"
             :icon="actionIcon('modify')"
-            @click="saveRow(props.row.id)"
+            @click="saveRow(props.row)"
             class="q-mx-sm"
           />
           <q-btn
@@ -240,7 +240,6 @@
 import {
   createUser,
   enableUser,
-  fetchUser,
   importUsers,
   modifyUser,
   removeUser,
@@ -370,17 +369,9 @@ async function unlockRow(id: number) {
   }
 }
 
-async function saveRow(id?: number) {
-  form.value = { ...initialValues };
-  if (id) {
-    try {
-      const res = await fetchUser(id);
-      form.value = res.data;
-    } catch (error) {
-      form.value = { ...initialValues };
-      throw error;
-    }
-  }
+async function saveRow(row?: User) {
+  form.value = row ? { ...row } : { ...initialValues };
+
   visible.value = true;
 }
 

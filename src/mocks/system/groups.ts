@@ -1,16 +1,11 @@
 import { http, HttpResponse } from "msw";
 import { SERVER_URL } from "@/constants";
-import type {
-  Group,
-  GroupMembers,
-  GroupPrivileges,
-  TreeNode,
-  User
-} from "@/types";
+import type { Group, PrivilegeActions, Role, TreeNode, User } from "@/types";
 import { applyFilters, randomInt } from "../util";
 
 const datas: Group[] = [];
 const users: User[] = [];
+const roles: Role[] = [];
 
 for (let i = 1; i < 5; i++) {
   const row: User = {
@@ -25,34 +20,36 @@ for (let i = 1; i < 5; i++) {
   users.push(row);
 }
 
+for (let i = 1; i < 5; i++) {
+  const row: Role = {
+    id: i,
+    name: "Role_" + i,
+    code: "ROLE_" + i,
+    enabled: i % 3 > 0
+  };
+  roles.push(row);
+}
+
 for (let i = 1; i < 28; i++) {
   const superiorId = randomInt(12) || null;
   const row: Group = {
     id: i,
     superiorId: superiorId,
     name: "Group_" + i,
-    members: users.filter((_, index) => index < randomInt(5))
+    members: users.filter(
+      (item, index) => item.enabled && index < randomInt(5)
+    ),
+    roles: roles.filter((item, index) => item.enabled && index < randomInt(5))
   };
   datas.push(row);
 }
 
-const members: GroupMembers[] = [];
-
-for (let i = 1; i < 14; i++) {
-  const row: GroupMembers = {
-    id: i,
-    username: "username" + i,
-    groupId: i
-  };
-  members.push(row);
-}
-
-const privileges: GroupPrivileges[] = [];
+const privileges: PrivilegeActions[] = [];
 
 for (let i = 2; i < 17; i++) {
-  const row: GroupPrivileges = {
+  const row: PrivilegeActions = {
     id: i,
-    groupId: i,
+    name: "Privilege_" + i,
     privilegeId: i,
     actions: ["create", "modify", "remove", "import", "export"]
   };
@@ -110,7 +107,16 @@ export const groupsHandlers = [
   http.get(`/api${SERVER_URL.GROUP}/:id/members`, ({ params }) => {
     const { id } = params;
     if (id) {
-      const filtered = members.filter(item => item.groupId === Number(id));
+      const filtered = datas.find(item => (item.id = Number(id)))?.members;
+      return HttpResponse.json(filtered);
+    } else {
+      return HttpResponse.json([]);
+    }
+  }),
+  http.get(`/api${SERVER_URL.GROUP}/:id/roles`, ({ params }) => {
+    const { id } = params;
+    if (id) {
+      const filtered = datas.find(item => (item.id = Number(id)))?.roles;
       return HttpResponse.json(filtered);
     } else {
       return HttpResponse.json([]);
@@ -119,7 +125,7 @@ export const groupsHandlers = [
   http.get(`/api${SERVER_URL.GROUP}/:id/privileges`, ({ params }) => {
     const { id } = params;
     if (id) {
-      const filtered = privileges.filter(item => item.groupId === Number(id));
+      const filtered = privileges.filter(item => item.id === Number(id));
       return HttpResponse.json(filtered);
     } else {
       return HttpResponse.json([]);
@@ -147,7 +153,9 @@ export const groupsHandlers = [
         Number(page) * Number(size),
         (Number(page) + 1) * Number(size)
       ),
-      totalElements: filtered.length
+      page: {
+        totalElements: filtered.length
+      }
     };
     return HttpResponse.json(data);
   }),
@@ -232,12 +240,11 @@ export const groupsHandlers = [
     }
   ),
   http.patch(
-    `/api${SERVER_URL.GROUP}/:id/privileges/:privilegeId`,
-    ({ params, request }) => {
-      const { id, privilegeId } = params;
-      const searchParams = new URL(request.url).searchParams;
-      const action = searchParams.get("action");
-      if (id && privilegeId && action) {
+    `/api${SERVER_URL.GROUP}/:id/privileges`,
+    async ({ params, request }) => {
+      const { id } = params;
+      const newData = (await request.json()) as PrivilegeActions[];
+      if (id && newData) {
         return HttpResponse.json();
       } else {
         return HttpResponse.error();

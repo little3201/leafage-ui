@@ -61,10 +61,6 @@ export async function handleCallback() {
   return null;
 }
 
-export function getUserInfo() {
-  return api.get(SERVER_URL.USERINFO);
-}
-
 export async function signOut(idToken: string) {
   const params = new URLSearchParams({
     id_token_hint: idToken,

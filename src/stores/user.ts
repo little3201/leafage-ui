@@ -1,14 +1,20 @@
-import type { Userinfo, PrivilegeTreeNode } from "@/types";
+import type { User, PrivilegeTreeNode } from "@/types";
 import { acceptHMRUpdate, defineStore } from "pinia";
 
+interface UserState {
+  user: User | null;
+  privileges: PrivilegeTreeNode[];
+  accessToken: string;
+  idToken: string;
+  routesAdded: boolean;
+}
+
 export const useUserStore = defineStore("user", {
-  state: (): Userinfo => ({
-    username: "",
-    fullName: "",
-    email: "",
+  state: (): UserState => ({
+    user: null,
+    privileges: [] as PrivilegeTreeNode[],
     accessToken: "",
     idToken: "",
-    privileges: [] as PrivilegeTreeNode[],
     routesAdded: false
   }),
   getters: {
@@ -32,10 +38,12 @@ export const useUserStore = defineStore("user", {
     }
   },
   actions: {
-    setUserinfo(username: string, fullName: string, email: string) {
-      this.username = username;
-      this.fullName = fullName;
-      this.email = email;
+    setUser(user: User) {
+      this.user = user;
+    },
+
+    setPrivileges(privileges: PrivilegeTreeNode[]) {
+      this.privileges = privileges;
     },
 
     setAccessToken(token: string) {
@@ -46,8 +54,8 @@ export const useUserStore = defineStore("user", {
       this.idToken = token;
     },
 
-    setPrivileges(privileges: PrivilegeTreeNode[]) {
-      this.privileges = privileges;
+    setRoutesAdded(routesAdded: boolean) {
+      this.routesAdded = routesAdded;
     }
   }
 });

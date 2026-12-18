@@ -1,6 +1,7 @@
 import { defineBoot } from "#q-app";
 import { retrievePrivilegeTree } from "@/api/system/privileges";
-import { getUserInfo, signIn } from "@/api/authentication";
+import { signIn } from "@/api/authentication";
+import { fetchMe } from "@/api/system/users";
 import { useUserStore } from "@/stores/user";
 import type { PrivilegeTreeNode } from "@/types";
 import type { RouteRecordRaw } from "vue-router";
@@ -19,10 +20,10 @@ export default defineBoot(({ router, store }) => {
       return false;
     }
 
-    if (!userStore.username) {
+    if (!userStore.user) {
       try {
-        const res = await getUserInfo();
-        userStore.setUserinfo(res.data.sub, "", res.data.email);
+        const res = await fetchMe();
+        userStore.setUser(res.data);
       } catch {
         userStore.$reset();
         await signIn();
@@ -54,7 +55,7 @@ export default defineBoot(({ router, store }) => {
         });
       }
 
-      userStore.routesAdded = true;
+      userStore.setRoutesAdded(true);
     }
 
     if (!from.name && to.matched.length === 0) {

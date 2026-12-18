@@ -25,7 +25,8 @@ export const nodes_system: Privilege[] = [
       "remove",
       "import",
       "export",
-      "relation",
+      "role",
+      "member",
       "authorize",
       "enable",
       "disable"
@@ -47,7 +48,7 @@ export const nodes_system: Privilege[] = [
       "export",
       "enable",
       "disable",
-      "unlock"
+      "role"
     ],
     count: 0,
     enabled: randomInt(2) > 0
@@ -59,6 +60,25 @@ export const nodes_system: Privilege[] = [
     component: "system/privileges",
     name: "privileges",
     actions: ["modify", "import", "export", "enable", "disable"],
+    count: 0,
+    enabled: randomInt(2) > 0
+  },
+  {
+    id: 5,
+    superiorId: 1,
+    path: "roles",
+    component: "system/roles",
+    name: "roles",
+    actions: [
+      "create",
+      "modify",
+      "remove",
+      "import",
+      "export",
+      "authorize",
+      "enable",
+      "disable"
+    ],
     count: 0,
     enabled: randomInt(2) > 0
   },
@@ -104,7 +124,8 @@ export const tree_system: PrivilegeTreeNode[] = [
             "remove",
             "import",
             "export",
-            "relation",
+            "role",
+            "member",
             "authorize",
             "enable",
             "disable"
@@ -125,7 +146,25 @@ export const tree_system: PrivilegeTreeNode[] = [
             "export",
             "enable",
             "disable",
-            "unlock"
+            "role"
+          ]
+        }
+      },
+      {
+        id: 4,
+        name: "roles",
+        meta: {
+          path: "roles",
+          component: "system/roles",
+          actions: [
+            "create",
+            "modify",
+            "remove",
+            "import",
+            "export",
+            "authorize",
+            "enable",
+            "disable"
           ]
         }
       },
