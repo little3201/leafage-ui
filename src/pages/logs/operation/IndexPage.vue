@@ -344,23 +344,19 @@ async function clearRows() {
         >
       </ElDescriptionsItem>
       <ElDescriptionsItem :label="$t('label.params')" :span="3">
-        <ElText class="w-96" style="word-break: break-word">{{
-          data.params
-        }}</ElText>
+        <ElText class="w-110">{{ data.params }}</ElText>
       </ElDescriptionsItem>
       <ElDescriptionsItem :label="$t('label.response')" :span="3">
-        <ElText class="w-96" style="word-break: break-word">{{
-          data.response
-        }}</ElText>
+        <ElText class="w-110" line-clamp="3">
+          {{ data.response }}
+        </ElText>
       </ElDescriptionsItem>
       <ElDescriptionsItem
         v-if="data.message"
         :label="$t('label.message')"
         :span="3"
       >
-        <ElText class="w-96" style="word-break: break-word">{{
-          data.message
-        }}</ElText>
+        <ElText class="w-110">{{ data.message }}</ElText>
       </ElDescriptionsItem>
       <ElDescriptionsItem :label="$t('label.duration')">
         {{ data.duration ? formatDuration(data.duration) : "-" }}

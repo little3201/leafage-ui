@@ -9,10 +9,11 @@ import { storeToRefs } from "pinia";
 import { ElAvatar, ElTag } from "element-plus";
 
 const appStore = useAppStore();
-const userStore = useUserStore();
-const { currentRoute } = useRouter();
 
+const userStore = useUserStore();
 const { user } = storeToRefs(userStore);
+
+const { currentRoute } = useRouter();
 
 const items = ref([
   { name: "overview", icon: "overview-outline", router: "" },

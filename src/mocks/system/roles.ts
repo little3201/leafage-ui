@@ -35,7 +35,7 @@ const privileges: PrivilegeActions[] = [];
 
 for (let i = 2; i < 17; i++) {
   const row: PrivilegeActions = {
-    id: datas[randomInt(datas.length - 1)].id || 1,
+    id: datas[randomInt(datas.length - 1)]?.id || 1,
     name: "Privilege_" + i,
     privilegeId: i,
     actions: ["create", "modify", "remove", "import", "export"]

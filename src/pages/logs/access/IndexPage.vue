@@ -332,7 +332,7 @@ async function clearRows() {
         >{{ data.duration ? formatDuration(data.duration) : "-" }}
       </ElDescriptionsItem>
       <ElDescriptionsItem :label="$t('label.params')" :span="3">
-        <ElText class="w-96" truncated>{{ data.response }}</ElText>
+        <ElText class="w-110">{{ data.params }}</ElText>
       </ElDescriptionsItem>
       <ElDescriptionsItem
         v-if="data.body"
@@ -344,10 +344,10 @@ async function clearRows() {
         data.ip
       }}</ElDescriptionsItem>
       <ElDescriptionsItem :label="$t('label.response')" :span="3">
-        <ElText class="w-96" truncated>{{ data.response }}</ElText>
+        <ElText class="w-110" line-clamp="3">{{ data.response }}</ElText>
       </ElDescriptionsItem>
       <ElDescriptionsItem :label="$t('label.userAgent')" :span="3">
-        <ElText class="w-96" truncated>{{ data.userAgent }}</ElText>
+        <ElText class="w-110">{{ data.userAgent }}</ElText>
       </ElDescriptionsItem>
     </ElDescriptions>
   </ElDialog>

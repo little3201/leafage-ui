@@ -63,7 +63,7 @@ router.beforeEach(async to => {
       router.addRoute("home", route);
     });
 
-    userStore.routesAdded = true;
+    userStore.setRoutesAdded(true);
 
     return to.fullPath;
   }
@@ -100,7 +100,7 @@ export const generateRoutes = (
     const item: RouteRecordRaw = {
       path: route.meta.path ? route.meta.path : "",
       name: route.name,
-      redirect: route.meta.redirect,
+      redirect: route.meta.redirect as string,
       component: null,
       children: []
     };

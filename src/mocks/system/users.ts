@@ -19,7 +19,8 @@ for (let i = 1; i < 5; i++) {
 for (let i = 1; i < 6; i++) {
   const row: User = {
     id: i,
-    username: ["admin", "zhangsan", "lisi", "wangmazi", "guangtouqiang"][i - 1],
+    username:
+      ["admin", "zhangsan", "lisi", "wangmazi", "guangtouqiang"][i - 1] || "",
     fullName: "Name_" + i,
     email: "use***" + "@**t.com",
     roles: roles.filter((item, index) => item.enabled && index < randomInt(5)),

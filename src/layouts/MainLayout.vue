@@ -13,11 +13,11 @@ import { useRouter } from "vue-router";
 import MessagePanel from "@/components/MessagePanel.vue";
 
 const { currentRoute } = useRouter();
+
 const userStore = useUserStore();
+const { user } = storeToRefs(userStore);
 
 const appTitle = import.meta.env.VITE_APP_TITLE;
-
-const { user } = storeToRefs(userStore);
 
 function logout() {
   userStore.$reset();
@@ -43,7 +43,7 @@ function logout() {
           <div class="inline-flex items-center">
             <ElAvatar
               :alt="user?.fullName"
-              :src="`https://cdn.leafage.top/${user?.username}`"
+              :src="`https://cdn.leafage.top/${user?.username}.jpg`"
             />
             <span class="ml-2 text-white">{{ user?.fullName }}</span>
           </div>

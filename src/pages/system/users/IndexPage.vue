@@ -421,7 +421,10 @@ async function handleTransferRoleChange(
       <ElTableColumn prop="username" :label="$t('label.username')">
         <template #default="{ row }">
           <div class="flex items-center space-x-2">
-            <ElAvatar :alt="row.fullName" :src="avatarUrl + row.username" />
+            <ElAvatar
+              :alt="row.fullName"
+              :src="avatarUrl + row.username + '.jpg'"
+            />
             <div class="inline-flex flex-col">
               <span class="text-sm">
                 {{ row.fullName }}
