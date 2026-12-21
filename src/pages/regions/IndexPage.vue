@@ -144,10 +144,8 @@ async function loadTree(
       isLeaf: !(element.count && element.count > 0)
     }));
     resolve(treeData);
-  } catch (error) {
+  } catch {
     resolve([]);
-
-    throw error;
   } finally {
     treeLoading.value = false;
   }
@@ -163,11 +161,9 @@ async function load() {
     const res = await retrieveRegions(pagination, filter);
     datas.value = res.data.content;
     total.value = res.data.page.totalElements;
-  } catch (error) {
+  } catch {
     datas.value = [];
     total.value = 0;
-
-    throw error;
   } finally {
     loading.value = false;
   }
@@ -211,9 +207,8 @@ async function enableRow(row: Region) {
       row.enabled = true;
     }
     ElMessage.success(t("message.success", { action: t("action.enable") }));
-  } catch (error) {
+  } catch {
     ElMessage.error(t("message.error", { action: t("action.enable") }));
-    throw error;
   }
 }
 
@@ -238,9 +233,8 @@ async function disableRow(row: Region) {
         row.enabled = false;
       }
       ElMessage.success(t("message.success", { action: t("action.disable") }));
-    } catch (error) {
+    } catch {
       ElMessage.error(t("message.error", { action: t("action.disable") }));
-      throw error;
     }
   });
 }
@@ -275,13 +269,12 @@ async function onSubmit(formEl: FormInstance) {
       if (form.value.superiorId) {
         await refreshChildren(form.value.superiorId);
       }
-    } catch (error) {
+    } catch {
       ElMessage.error(
         t("message.error", {
           action: form.value.id ? t("action.modify") : t("action.create")
         })
       );
-      throw error;
     } finally {
       saveLoading.value = false;
     }
@@ -332,9 +325,8 @@ async function removeRow(id: number, name: string) {
       await Promise.all([load(), refreshChildren(id)]);
 
       ElMessage.success(t("message.success", { action: t("action.remove") }));
-    } catch (error) {
+    } catch {
       ElMessage.error(t("message.error", { action: t("action.remove") }));
-      throw error;
     }
   });
 }

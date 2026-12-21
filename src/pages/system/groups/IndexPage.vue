@@ -155,10 +155,8 @@ async function loadUsers() {
     });
     const res = await retrieveUsers({ page: 1, size: 10 }, userFilter);
     members.value = res.data.content;
-  } catch (error) {
+  } catch {
     members.value = [];
-
-    throw error;
   }
 }
 
@@ -169,10 +167,8 @@ async function loadRoles() {
     });
     const res = await retrieveRoles({ page: 1, size: 10 }, roleFilter);
     roles.value = res.data.content;
-  } catch (error) {
+  } catch {
     roles.value = [];
-
-    throw error;
   }
 }
 
@@ -180,10 +176,8 @@ async function loadGroupUsers(id: number) {
   try {
     const res = await retrieveGroupMembers(id);
     groupMembers.value = res.data.map((item: User) => item.username);
-  } catch (error) {
+  } catch {
     groupMembers.value = [];
-
-    throw error;
   }
 }
 
@@ -191,10 +185,8 @@ async function loadGrouRoles(id: number) {
   try {
     const res = await retrieveGroupRoles(id);
     groupRoles.value = res.data.map((item: Role) => item.id);
-  } catch (error) {
+  } catch {
     groupRoles.value = [];
-
-    throw error;
   }
 }
 
@@ -210,10 +202,8 @@ async function loadTree() {
       isLeaf: !(element.children?.length && element.children?.length > 0)
     }));
     await load();
-  } catch (error) {
+  } catch {
     groupTree.value = [];
-
-    throw error;
   } finally {
     treeLoading.value = false;
   }
@@ -247,11 +237,9 @@ async function load() {
     const res = await retrieveGroups(pagination, filter);
     datas.value = res.data.content;
     total.value = res.data.page.totalElements;
-  } catch (error) {
+  } catch {
     datas.value = [];
     total.value = 0;
-
-    throw error;
   } finally {
     loading.value = false;
   }
@@ -292,10 +280,8 @@ async function authorizeRow(id: number) {
     authorities.value = res.data;
 
     authorizeVisible.value = true;
-  } catch (error) {
+  } catch {
     authorities.value = [];
-
-    throw error;
   }
 }
 
@@ -336,13 +322,12 @@ async function onSubmit(formEl: FormInstance) {
       );
       await load();
       await loadTree();
-    } catch (error) {
+    } catch {
       ElMessage.error(
         t("message.error", {
           action: form.value.id ? t("action.modify") : t("action.create")
         })
       );
-      throw error;
     } finally {
       saveLoading.value = false;
     }
@@ -371,9 +356,8 @@ async function removeRow(id: number, name: string) {
       await Promise.all([load(), loadTree()]);
 
       ElMessage.success(t("message.success", { action: t("action.remove") }));
-    } catch (error) {
+    } catch {
       ElMessage.error(t("message.error", { action: t("action.remove") }));
-      throw error;
     }
   });
 }
@@ -397,9 +381,8 @@ async function handleTransferUserChange(
     }
 
     await load();
-  } catch (error) {
+  } catch {
     ElMessage.error(t("message.error", { action: t("action.members") }));
-    throw error;
   }
 }
 
@@ -422,9 +405,8 @@ async function handleTransferRoleChange(
     }
 
     await load();
-  } catch (error) {
+  } catch {
     ElMessage.error(t("message.error", { action: t("action.roles") }));
-    throw error;
   }
 }
 
@@ -464,9 +446,8 @@ async function onAuthorizeSubmit() {
 
     authorizeVisible.value = false;
     ElMessage.success(t("message.success", { action: t("action.authorize") }));
-  } catch (error) {
+  } catch {
     ElMessage.error(t("message.error", { action: t("action.authorize") }));
-    throw error;
   }
 }
 </script>

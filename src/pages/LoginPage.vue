@@ -64,9 +64,8 @@ async function onSubmit() {
 
       ElMessage.success(t("message.success", { action: t("action.signin") }));
       await router.replace("/");
-    } catch (error) {
+    } catch {
       ElMessage.error(t("message.error", { action: t("action.signin") }));
-      throw error;
     } finally {
       loading.value = false;
     }

@@ -93,10 +93,6 @@ onMounted(async () => {
   await load();
 });
 
-function getAvatarUrl(username: string) {
-  return `${avatarUrl}/${username}`;
-}
-
 /**
  * 分页变化
  * @param currentPage 当前页码
@@ -118,11 +114,9 @@ async function load() {
     const res = await retrieveUsers(pagination, filter);
     datas.value = res.data.content;
     total.value = res.data.page.totalElements;
-  } catch (error) {
+  } catch {
     datas.value = [];
     total.value = 0;
-
-    throw error;
   } finally {
     loading.value = false;
   }
@@ -135,10 +129,8 @@ async function loadRoles() {
     });
     const res = await retrieveRoles({ page: 1, size: 10 }, roleFilter);
     roles.value = res.data.content;
-  } catch (error) {
+  } catch {
     roles.value = [];
-
-    throw error;
   }
 }
 
@@ -146,10 +138,8 @@ async function loadUserRoles(id: number) {
   try {
     const res = await retrieveUserRoles(id);
     userRoles.value = res.data.map((item: Role) => item.id);
-  } catch (error) {
+  } catch {
     userRoles.value = [];
-
-    throw error;
   }
 }
 
@@ -192,9 +182,8 @@ async function enableRow(row: User) {
       row.enabled = true;
     }
     ElMessage.success(t("message.success", { action: t("action.enable") }));
-  } catch (error) {
+  } catch {
     ElMessage.error(t("message.error", { action: t("action.enable") }));
-    throw error;
   }
 }
 
@@ -219,9 +208,8 @@ async function disableRow(row: User) {
         row.enabled = false;
       }
       ElMessage.success(t("message.success", { action: t("action.disable") }));
-    } catch (error) {
+    } catch {
       ElMessage.error(t("message.error", { action: t("action.disable") }));
-      throw error;
     }
   });
 }
@@ -260,13 +248,12 @@ async function onSubmit(formEl: FormInstance) {
         })
       );
       await load();
-    } catch (error) {
+    } catch {
       ElMessage.error(
         t("message.error", {
           action: form.value.id ? t("action.modify") : t("action.create")
         })
       );
-      throw error;
     } finally {
       saveLoading.value = false;
     }
@@ -294,9 +281,8 @@ async function removeRow(id: number, username: string) {
       await removeUser(id);
       await load();
       ElMessage.success(t("message.success", { action: t("action.remove") }));
-    } catch (error) {
+    } catch {
       ElMessage.error(t("message.error", { action: t("action.remove") }));
-      throw error;
     }
   });
 }
@@ -327,9 +313,8 @@ async function handleTransferRoleChange(
     }
 
     await load();
-  } catch (error) {
+  } catch {
     ElMessage.error(t("message.error", { action: t("action.roles") }));
-    throw error;
   }
 }
 </script>

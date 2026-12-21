@@ -107,9 +107,8 @@ async function loadTree() {
   try {
     const res = await retrieveSectionTree(props.ownerId, props.ownerType);
     treeData.value = res.data;
-  } catch (error) {
+  } catch {
     treeData.value = [];
-    throw error;
   } finally {
     treeLoading.value = false;
   }
@@ -133,9 +132,8 @@ async function loadOne(id: number) {
   try {
     const res = await fetchSection(id);
     form.value = res.data;
-  } catch (error) {
+  } catch {
     form.value = { ...initialValues };
-    throw error;
   }
 }
 
@@ -191,13 +189,12 @@ async function onSubmit() {
           treeData.value.push(nodeData);
         }
       }
-    } catch (error) {
+    } catch {
       ElMessage.error(
         t("message.error", {
           action: sectionForm.id ? t("action.modify") : t("action.create")
         })
       );
-      throw error;
     }
   }
 }
@@ -219,9 +216,8 @@ async function modifySectionContent() {
     await modifySection(form.value.id, form.value);
 
     ElMessage.success(t("message.success", { action: t("action.modify") }));
-  } catch (error) {
+  } catch {
     ElMessage.error(t("message.error", { action: t("action.modify") }));
-    throw error;
   }
 }
 
@@ -250,9 +246,8 @@ async function removeRow(id: number, name: string) {
       }
 
       ElMessage.success(t("message.success", { action: t("action.remove") }));
-    } catch (error) {
+    } catch {
       ElMessage.error(t("message.error", { action: t("action.remove") }));
-      throw error;
     }
   });
 }

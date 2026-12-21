@@ -51,7 +51,7 @@ function logout() {
             <div class="flex items-center space-x-2 p-4">
               <ElAvatar
                 :alt="user?.fullName"
-                :src="`https://cdn.leafage.top/${user?.username}`"
+                :src="`https://cdn.leafage.top/${user?.username}.jpg`"
               />
               <div class="inline-flex flex-col">
                 <span>{{ user?.fullName }}</span>

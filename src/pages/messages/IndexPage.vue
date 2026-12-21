@@ -133,11 +133,9 @@ async function load() {
     const res = await retrieveMessages(pagination, filter);
     datas.value = res.data.content;
     total.value = res.data.page.totalElements;
-  } catch (error) {
+  } catch {
     datas.value = [];
     total.value = 0;
-
-    throw error;
   } finally {
     loading.value = false;
   }
@@ -173,10 +171,8 @@ async function loadUsers(query: string) {
       label: row.fullName,
       value: row.id
     }));
-  } catch (error) {
+  } catch {
     targetOptions.value = [];
-
-    throw error;
   }
 }
 
@@ -187,10 +183,8 @@ async function loadGroups() {
   try {
     const res = await retrieveGroupTree();
     targetTree.value = res.data;
-  } catch (error) {
+  } catch {
     targetOptions.value = [];
-
-    throw error;
   }
 }
 
@@ -209,10 +203,8 @@ async function loadRoles(query: string) {
       label: row.name,
       value: row.id
     }));
-  } catch (error) {
+  } catch {
     targetOptions.value = [];
-
-    throw error;
   }
 }
 
@@ -265,9 +257,8 @@ async function publishRow(row: Message) {
         row.publishedAt = new Date();
       }
       ElMessage.success(t("message.success", { action: t("action.publish") }));
-    } catch (error) {
+    } catch {
       ElMessage.error(t("message.error", { action: t("action.publish") }));
-      throw error;
     }
   });
 }
@@ -304,9 +295,8 @@ async function revokeRow(row: Message) {
         row.publishedAt = undefined;
       }
       ElMessage.success(t("message.success", { action: t("action.revoke") }));
-    } catch (error) {
+    } catch {
       ElMessage.error(t("message.error", { action: t("action.revoke") }));
-      throw error;
     }
   });
 }
@@ -337,9 +327,8 @@ async function removeRow(id: number, name: string, startTime: string) {
       await removeMessage(id);
       await load();
       ElMessage.success(t("message.success", { action: t("action.remove") }));
-    } catch (error) {
+    } catch {
       ElMessage.error(t("message.error", { action: t("action.remove") }));
-      throw error;
     }
   });
 }
@@ -364,13 +353,12 @@ async function onSubmit(formEl: FormInstance) {
         })
       );
       await load();
-    } catch (error) {
+    } catch {
       ElMessage.error(
         t("message.error", {
           action: form.value.id ? t("action.modify") : t("action.create")
         })
       );
-      throw error;
     } finally {
       saveLoading.value = false;
     }

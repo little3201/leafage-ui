@@ -41,10 +41,9 @@ async function load(month: number) {
     events.value = res.data;
 
     segments.value = createSegments(events.value);
-  } catch (error) {
+  } catch {
     events.value = [];
     segments.value = [];
-    throw error;
   }
 }
 

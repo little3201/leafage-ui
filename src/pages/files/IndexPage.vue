@@ -101,11 +101,9 @@ async function load() {
     const res = await retrieveFiles(pagination, filter);
     datas.value = res.data.content;
     total.value = res.data.page.totalElements;
-  } catch (error) {
+  } catch {
     datas.value = [];
     total.value = 0;
-
-    throw error;
   } finally {
     loading.value = false;
   }
@@ -115,9 +113,8 @@ async function loadStatistics() {
   try {
     const res = await statisticsFile();
     statistics.value = res.data;
-  } catch (error) {
+  } catch {
     statistics.value = [];
-    throw error;
   }
 }
 
@@ -159,9 +156,8 @@ async function enableRow(row: FileRecord) {
       row.enabled = true;
     }
     ElMessage.success(t("message.success", { action: t("action.enable") }));
-  } catch (error) {
+  } catch {
     ElMessage.error(t("message.error", { action: t("action.enable") }));
-    throw error;
   }
 }
 
@@ -186,9 +182,8 @@ async function disableRow(row: FileRecord) {
         row.enabled = false;
       }
       ElMessage.success(t("message.success", { action: t("action.disable") }));
-    } catch (error) {
+    } catch {
       ElMessage.error(t("message.error", { action: t("action.disable") }));
-      throw error;
     }
   });
 }
@@ -201,9 +196,8 @@ async function downloadRow(id: number, name: string, type: string) {
   try {
     const res = await downloadFile(id);
     download(res.data, name, type);
-  } catch (error) {
+  } catch {
     ElMessage.error(t("message.error", { action: t("action.download") }));
-    throw error;
   }
 }
 
@@ -237,9 +231,8 @@ async function removeRow(id: number, name: string) {
       await loadData();
 
       ElMessage.success(t("message.success", { action: t("action.remove") }));
-    } catch (error) {
+    } catch {
       ElMessage.error(t("message.error", { action: t("action.remove") }));
-      throw error;
     }
   });
 }
@@ -263,13 +256,12 @@ async function onSubmit(formEl: FormInstance) {
         })
       );
       await loadData();
-    } catch (error) {
+    } catch {
       ElMessage.error(
         t("message.error", {
           action: t("action.create")
         })
       );
-      throw error;
     } finally {
       saveLoading.value = false;
     }

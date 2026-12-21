@@ -71,11 +71,9 @@ async function load() {
     const res = await retrieveOperationLogs(pagination, filter);
     datas.value = res.data.content;
     total.value = res.data.page.totalElements;
-  } catch (error) {
+  } catch {
     datas.value = [];
     total.value = 0;
-
-    throw error;
   } finally {
     loading.value = false;
   }
@@ -131,9 +129,8 @@ async function removeRow(id: number, module: string, action: string) {
       await removeOperationLog(id);
       await load();
       ElMessage.success(t("message.success", { action: t("action.remove") }));
-    } catch (error) {
+    } catch {
       ElMessage.error(t("message.error", { action: t("action.remove") }));
-      throw error;
     }
   });
 }
@@ -153,9 +150,8 @@ async function clearRows() {
       await clearOperationLogs();
       await load();
       ElMessage.success(t("message.success", { action: t("action.clear") }));
-    } catch (error) {
+    } catch {
       ElMessage.error(t("message.error", { action: t("action.clear") }));
-      throw error;
     }
   });
 }

@@ -54,7 +54,6 @@ api.interceptors.response.use(
       cancelAllRequest();
       signIn();
     }
-    throw error;
   }
 );
 

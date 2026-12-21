@@ -50,11 +50,9 @@ async function loadFieldsAndDatas() {
     ]);
     sectionFields.value = fieldRes.data;
     sectionDatas.value = dataRes.data;
-  } catch (error) {
+  } catch {
     sectionFields.value = [];
     sectionDatas.value = [];
-
-    throw error;
   }
 }
 
@@ -64,10 +62,8 @@ async function loadFields() {
   try {
     const res = await retrieveSectionFields(props.sectionId);
     sectionFields.value = res.data;
-  } catch (error) {
+  } catch {
     sectionFields.value = [];
-
-    throw error;
   }
 }
 </script>

@@ -36,7 +36,7 @@ async function save() {
 
     editing.value = null;
     ElMessage.success(t("message.success", { action: t("action.modify") }));
-  } catch (error) {
+  } catch {
     ElMessage.error(t("message.error", { action: t("action.modify") }));
   }
 }
@@ -46,7 +46,10 @@ async function save() {
   <h3>{{ $t("label.overview") }}</h3>
   <div class="flex flex-row">
     <div class="relative group mx-6">
-      <ElAvatar :size="192" :src="`https://cdn.leafage.top/${form.username}`" />
+      <ElAvatar
+        :size="192"
+        :src="`https://cdn.leafage.top/${form.username}.jpg`"
+      />
       <div
         class="absolute inset-0 h-48 flex items-center justify-center gap-4 rounded-full bg-(--el-overlay-color-lighter) opacity-0 group-hover:opacity-100 transition-opacity duration-300"
       >

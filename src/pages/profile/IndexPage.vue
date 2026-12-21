@@ -35,7 +35,7 @@ const items = ref([
         <ElAvatar
           :size="80"
           :alt="user?.fullName"
-          :src="`https://cdn.leafage.top/${user?.username}`"
+          :src="`https://cdn.leafage.top/${user?.username}.jpg`"
         />
         <div class="mx-4">
           <span class="text-lg my-1">

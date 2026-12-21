@@ -98,11 +98,9 @@ async function load() {
       data.value = rows[0].message;
     }
     datas.value = rows;
-  } catch (error) {
+  } catch {
     datas.value = [];
     total.value = 0;
-
-    throw error;
   } finally {
     loading.value = false;
   }

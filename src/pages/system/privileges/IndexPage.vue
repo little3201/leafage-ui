@@ -115,12 +115,10 @@ async function load(
       datas.value = list;
       total.value = res.data.page.totalElements;
     }
-  } catch (error) {
+  } catch {
     if (resolve) {
       resolve([]);
     }
-
-    throw error;
   } finally {
     loading.value = false;
   }
@@ -174,9 +172,8 @@ async function enableRow(row: Privilege) {
       await refreshChildren(row.superiorId);
     }
     ElMessage.success(t("message.success", { action: t("action.enable") }));
-  } catch (error) {
+  } catch {
     ElMessage.error(t("message.error", { action: t("action.enable") }));
-    throw error;
   }
 }
 
@@ -204,9 +201,8 @@ async function disableRow(row: Privilege) {
         await refreshChildren(row.superiorId);
       }
       ElMessage.success(t("message.success", { action: t("action.disable") }));
-    } catch (error) {
+    } catch {
       ElMessage.error(t("message.error", { action: t("action.disable") }));
-      throw error;
     }
   });
 }
@@ -236,13 +232,12 @@ async function onSubmit(formEl: FormInstance) {
         if (form.value.superiorId) {
           await refreshChildren(form.value.superiorId);
         }
-      } catch (error) {
+      } catch {
         ElMessage.error(
           t("message.error", {
             action: form.value.id ? t("action.modify") : t("action.create")
           })
         );
-        throw error;
       } finally {
         saveLoading.value = false;
       }
@@ -378,7 +373,7 @@ function handleInputConfirm() {
             height="1.25em"
             class="mr-2"
           />
-          {{ $t(`page.${row.name}`) }}
+          {{ row.name ? $t(`page.${row.name}`) : "" }}
         </template>
       </ElTableColumn>
       <ElTableColumn prop="path" :label="$t('label.path')" />

@@ -93,11 +93,9 @@ async function load() {
     const res = await retrieveReports(pagination, filter);
     datas.value = res.data.content;
     total.value = res.data.page.totalElements;
-  } catch (error) {
+  } catch {
     datas.value = [];
     total.value = 0;
-
-    throw error;
   } finally {
     loading.value = false;
   }
@@ -113,10 +111,8 @@ async function loadTemplates() {
   try {
     const res = await retrieveTemplates({ page: 1, size: 10 }, filter);
     templates.value = res.data.content;
-  } catch (error) {
+  } catch {
     templates.value = [];
-
-    throw error;
   }
 }
 
@@ -185,13 +181,12 @@ async function onSubmit(formEl: FormInstance) {
         })
       );
       await load();
-    } catch (error) {
+    } catch {
       ElMessage.error(
         t("message.error", {
           action: form.value.id ? t("action.modify") : t("action.create")
         })
       );
-      throw error;
     } finally {
       saveLoading.value = false;
     }
@@ -220,9 +215,8 @@ async function removeRow(id: number, title: string) {
       await load();
 
       ElMessage.success(t("message.success", { action: t("action.remove") }));
-    } catch (error) {
+    } catch {
       ElMessage.error(t("message.error", { action: t("action.remove") }));
-      throw error;
     }
   });
 }

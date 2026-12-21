@@ -101,11 +101,9 @@ async function load() {
     const res = await retrieveRoles(pagination, filter);
     datas.value = res.data.content;
     total.value = res.data.page.totalElements;
-  } catch (error) {
+  } catch {
     datas.value = [];
     total.value = 0;
-
-    throw error;
   } finally {
     loading.value = false;
   }
@@ -122,10 +120,8 @@ async function authorizeRow(id: number) {
   try {
     const res = await retrieveRolePrivileges(id);
     authorities.value = res.data;
-  } catch (error) {
+  } catch {
     authorities.value = [];
-
-    throw error;
   }
 
   authorizeVisible.value = true;
@@ -155,9 +151,8 @@ async function enableRow(row: Role) {
       row.enabled = true;
     }
     ElMessage.success(t("message.success", { action: t("action.enable") }));
-  } catch (error) {
+  } catch {
     ElMessage.error(t("message.error", { action: t("action.enable") }));
-    throw error;
   }
 }
 
@@ -182,9 +177,8 @@ async function disableRow(row: Role) {
         row.enabled = false;
       }
       ElMessage.success(t("message.success", { action: t("action.disable") }));
-    } catch (error) {
+    } catch {
       ElMessage.error(t("message.error", { action: t("action.disable") }));
-      throw error;
     }
   });
 }
@@ -212,13 +206,12 @@ async function onSubmit(formEl: FormInstance) {
         })
       );
       await load();
-    } catch (error) {
+    } catch {
       ElMessage.error(
         t("message.error", {
           action: form.value.id ? t("action.modify") : t("action.create")
         })
       );
-      throw error;
     } finally {
       saveLoading.value = false;
     }
@@ -247,9 +240,8 @@ async function removeRow(id: number, name: string) {
       await load();
 
       ElMessage.success(t("message.success", { action: t("action.remove") }));
-    } catch (error) {
+    } catch {
       ElMessage.error(t("message.error", { action: t("action.remove") }));
-      throw error;
     }
   });
 }
@@ -290,9 +282,8 @@ async function onAuthorizeSubmit() {
 
     authorizeVisible.value = false;
     ElMessage.success(t("message.success", { action: t("action.authorize") }));
-  } catch (error) {
+  } catch {
     ElMessage.error(t("message.error", { action: t("action.authorize") }));
-    throw error;
   }
 }
 </script>

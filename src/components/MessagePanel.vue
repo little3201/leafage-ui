@@ -32,10 +32,8 @@ async function load() {
         dayjs(b.publishedAt).diff(dayjs(a.publishedAt))
       )
       .map((item: MessageInbox) => item.message);
-  } catch (error) {
+  } catch {
     messages.value = [];
-
-    throw error;
   }
 }
 

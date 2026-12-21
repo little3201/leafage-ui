@@ -70,9 +70,8 @@ async function removeRow(id: number, name: string) {
       await removeSectionField(id);
 
       ElMessage.success(t("message.success", { action: t("action.remove") }));
-    } catch (error) {
+    } catch {
       ElMessage.error(t("message.error", { action: t("action.remove") }));
-      throw error;
     }
   });
 }
@@ -100,13 +99,12 @@ async function onSubmit(row: SectionField) {
           action: row.id ? t("action.modify") : t("action.create")
         })
       );
-    } catch (error) {
+    } catch {
       ElMessage.error(
         t("message.error", {
           action: row.id ? t("action.modify") : t("action.create")
         })
       );
-      throw error;
     } finally {
       saveLoading.value = false;
     }
