@@ -2,7 +2,7 @@ export * from "./global";
 export * from "./calendar-event";
 
 // system
-export * from "./system/dictionary";
+export * from "./dictionary";
 export * from "./system/group";
 export * from "./system/privilege";
 export * from "./system/user";

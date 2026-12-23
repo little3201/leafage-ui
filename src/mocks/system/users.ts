@@ -37,7 +37,7 @@ export const usersHandlers = [
   http.get(`/api${SERVER_URL.USER}/:id/roles`, ({ params }) => {
     const { id } = params;
     if (id) {
-      const filtered = datas.find(item => (item.id = Number(id)))?.roles;
+      const filtered = datas.find(item => item.id === Number(id))?.roles;
       return HttpResponse.json(filtered);
     } else {
       return HttpResponse.json([]);

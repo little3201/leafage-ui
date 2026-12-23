@@ -68,10 +68,8 @@ export async function signOut(idToken: string) {
     post_logout_redirect_uri: `${window.location.origin}`
   });
 
-  try {
-    const res = await api.post(SERVER_URL.LOGOUT, params);
-    window.location.replace(res.request.responseURL);
-  } catch {
-    window.location.replace("/login");
-  }
+  const logoutUrl = new URL(SERVER_BASE_URI + SERVER_URL.LOGOUT);
+  logoutUrl.search = params.toString();
+
+  window.location.replace(logoutUrl.toString());
 }

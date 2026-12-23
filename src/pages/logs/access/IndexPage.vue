@@ -117,6 +117,7 @@
       </template>
       <template v-slot:top-right>
         <q-btn
+          v-if="hasAction($route.name, 'clear')"
           title="clear"
           round
           padding="xs"
@@ -126,6 +127,7 @@
           ::icon="actionIcon('clear')"
         />
         <q-btn
+          v-if="hasAction($route.name, 'export')"
           title="export"
           round
           padding="xs"
@@ -198,13 +200,14 @@
       <template v-slot:body-cell-id="props">
         <q-td :props="props">
           <q-btn
+            v-if="hasAction($route.name, 'remove')"
             title="remove"
             padding="xs"
             flat
             round
             color="negative"
             :icon="actionIcon('remove')"
-            @click="removeRow(props.row.id)"
+            @click="removeRow(props.row.id, props.row.url)"
           />
         </q-td>
       </template>
@@ -220,9 +223,9 @@ import {
 } from "@/api/logs/access-logs";
 import { methodTypes } from "@/constants";
 import type { AccessLog, Filter, Pagination } from "@/types";
-import { exportTable, formatDuration, actionIcon } from "@/utils";
+import { exportTable, formatDuration, actionIcon, hasAction } from "@/utils";
 import type { QTable, QTableColumn, QTableProps } from "quasar";
-import { Notify } from "quasar";
+import { Dialog, Notify } from "quasar";
 import { onMounted, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -285,7 +288,7 @@ async function onRequest(
   loading.value = true;
 
   const { page, rowsPerPage, sortBy, descending } = props.pagination;
-  const params: Pagination = { page, size: rowsPerPage };
+  const params: Pagination = { page, size: rowsPerPage, descending };
   if (sortBy) {
     params.sortBy = sortBy;
     params.descending = descending;
@@ -300,11 +303,9 @@ async function onRequest(
 
     rows.value = res.data.content;
     pagination.value.rowsNumber = res.data.totalElements;
-  } catch (error) {
+  } catch {
     rows.value = [];
     pagination.value.rowsNumber = 0;
-
-    throw error;
   } finally {
     loading.value = false;
   }
@@ -318,27 +319,46 @@ async function showRow(id: number) {
   try {
     const res = await fetchAccessLog(id);
     row.value = res.data;
-  } catch (error) {
+  } catch {
     row.value = { ...initialValues };
-    throw error;
   }
   visible.value = true;
 }
 
-async function removeRow(id: number) {
-  try {
-    await removeAccessLog(id);
-    refresh();
-    Notify.create({
-      message: t("message.success", { action: t("action.remove") }),
-      type: "positive"
-    });
-  } catch (error) {
-    Notify.create({
-      message: t("message.error", { action: t("action.remove") }),
-      type: "negative"
-    });
-    throw error;
-  }
+function removeRow(id: number, url: string) {
+  Dialog.create({
+    title: t("action.remove"),
+    message: t("tips.removeWarning", { module: "accessLogs", data: url }),
+    html: true,
+    cancel: {
+      label: t("action.cancel"),
+      flat: true,
+      color: "primary"
+    },
+    ok: {
+      label: t("tips.removeButtonText"),
+      flat: true,
+      color: "negative"
+    },
+    persistent: true
+  }).onOk(async () => {
+    if (id === null) {
+      return;
+    }
+
+    try {
+      await removeAccessLog(id);
+      refresh();
+      Notify.create({
+        message: t("message.success", { action: t("action.remove") }),
+        type: "positive"
+      });
+    } catch {
+      Notify.create({
+        message: t("message.error", { action: t("action.remove") }),
+        type: "negative"
+      });
+    }
+  });
 }
 </script>

@@ -97,6 +97,7 @@
       </template>
       <template v-slot:top-right>
         <q-btn
+          v-if="hasAction($route.name, 'export')"
           title="export"
           round
           padding="xs"
@@ -160,13 +161,14 @@
       <template v-slot:body-cell-id="props">
         <q-td :props="props">
           <q-btn
+            v-if="hasAction($route.name, 'remove')"
             title="remove"
             padding="xs"
             flat
             round
             color="negative"
             :icon="actionIcon('remove')"
-            @click="removeRow(props.row.id)"
+            @click="removeRow(props.row.id, props.row.module)"
           />
         </q-td>
       </template>
@@ -181,10 +183,10 @@ import {
   retrieveAuditLogs
 } from "@/api/logs/audit-logs";
 import type { AuditLog, Filter, Pagination } from "@/types";
-import { actionIcon, exportTable, formatDuration, loadIcon } from "@/utils";
+import { actionIcon, exportTable, formatDuration, hasAction } from "@/utils";
 import type { QTable, QTableColumn, QTableProps } from "quasar";
-import { Notify } from "quasar";
-import { actionTypes, globalIcons } from "@/constants";
+import { Dialog, Notify } from "quasar";
+import { actionTypes } from "@/constants";
 import { onMounted, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -257,11 +259,9 @@ async function onRequest(
 
     rows.value = res.data.content;
     pagination.value.rowsNumber = res.data.totalElements;
-  } catch (error) {
+  } catch {
     rows.value = [];
     pagination.value.rowsNumber = 0;
-
-    throw error;
   } finally {
     loading.value = false;
   }
@@ -275,27 +275,46 @@ async function showRow(id: number) {
   try {
     const res = await fetchAuditLog(id);
     row.value = res.data;
-  } catch (error) {
+  } catch {
     row.value = { ...initialValues };
-    throw error;
   }
   visible.value = true;
 }
 
-async function removeRow(id: number) {
-  try {
-    await removeAuditLog(id);
-    refresh();
-    Notify.create({
-      message: t("message.success", { action: t("action.remove") }),
-      type: "positive"
-    });
-  } catch (error) {
-    Notify.create({
-      message: t("message.error", { action: t("action.remove") }),
-      type: "negative"
-    });
-    throw error;
-  }
+function removeRow(id: number, module: string) {
+  Dialog.create({
+    title: t("action.remove"),
+    message: t("tips.removeWarning", { module: "auditLogs", data: module }),
+    html: true,
+    cancel: {
+      label: t("action.cancel"),
+      flat: true,
+      color: "primary"
+    },
+    ok: {
+      label: t("tips.removeButtonText"),
+      flat: true,
+      color: "negative"
+    },
+    persistent: true
+  }).onOk(async () => {
+    if (id === null) {
+      return;
+    }
+
+    try {
+      await removeAuditLog(id);
+      refresh();
+      Notify.create({
+        message: t("message.success", { action: t("action.remove") }),
+        type: "positive"
+      });
+    } catch {
+      Notify.create({
+        message: t("message.error", { action: t("action.remove") }),
+        type: "negative"
+      });
+    }
+  });
 }
 </script>

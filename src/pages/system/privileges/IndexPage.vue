@@ -131,6 +131,7 @@
       </template>
       <template v-slot:top-right>
         <q-btn
+          v-if="hasAction($route.name, 'import')"
           title="import"
           round
           padding="xs"
@@ -142,6 +143,7 @@
           @click="importRow"
         />
         <q-btn
+          v-if="hasAction($route.name, 'export')"
           title="export"
           round
           padding="xs"
@@ -181,6 +183,7 @@
           <q-td v-for="col in props.cols" :key="col.name">
             <div v-if="col.name === 'id'" class="text-right">
               <q-btn
+                v-if="hasAction($route.name, 'modify')"
                 title="modify"
                 padding="xs"
                 flat
@@ -282,6 +285,7 @@
               }
             ]"
             :factory="onUpload"
+            @uploaded="onUploaded"
             accept=".csv,.xls,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
           />
         </q-card-section>
@@ -303,7 +307,7 @@ import {
 import { actionTypes, pageIcons } from "@/constants";
 import { useUserStore } from "@/stores/user";
 import type { Dictionary, Filter, Pagination, Privilege } from "@/types";
-import { exportTable, visibleArray, actionIcon } from "@/utils";
+import { exportTable, visibleArray, actionIcon, hasAction } from "@/utils";
 import type { QTable, QTableColumn, QTableProps } from "quasar";
 import { Notify } from "quasar";
 import { onMounted, reactive, ref } from "vue";
@@ -383,11 +387,9 @@ async function onRequest(
 
     rows.value = res.data.content;
     pagination.value.rowsNumber = res.data.totalElements;
-  } catch (error) {
+  } catch {
     rows.value = [];
     pagination.value.rowsNumber = 0;
-
-    throw error;
   } finally {
     loading.value = false;
   }
@@ -402,8 +404,19 @@ function refresh() {
 }
 
 async function enableRow(id: number) {
-  await enablePrivilege(id);
-  refresh();
+  try {
+    await enablePrivilege(id);
+    refresh();
+    Notify.create({
+      message: t("message.success", { action: t("action.enable") }),
+      type: "positive"
+    });
+  } catch {
+    Notify.create({
+      message: t("message.error", { action: t("action.enable") }),
+      type: "negative"
+    });
+  }
 }
 
 async function saveRow(id: number) {
@@ -417,10 +430,9 @@ async function saveRow(id: number) {
       ]);
       form.value = res.data;
       subset.value = subRes.data;
-    } catch (error) {
+    } catch {
       form.value = { ...initialValues };
       subset.value = [];
-      throw error;
     }
   }
   visible.value = true;
@@ -439,16 +451,24 @@ async function onSubmit() {
       });
 
       refresh();
-    } catch (error) {
+    } catch {
       Notify.create({
         message: t("message.error", {
           action: form.value.id ? t("action.modify") : t("action.create")
         }),
         type: "negative"
       });
-      throw error;
     }
   }
+}
+
+function onUploaded() {
+  importVisible.value = false;
+  refresh();
+  Notify.create({
+    message: t("message.success", { action: t("action.import") }),
+    type: "positive"
+  });
 }
 
 async function onUpload(files: readonly File[]) {
@@ -457,20 +477,12 @@ async function onUpload(files: readonly File[]) {
   }
   try {
     const res = await importPrivileges(files[0]);
-    importVisible.value = false;
-    Notify.create({
-      message: t("message.success", { action: t("action.import") }),
-      type: "positive"
-    });
-
-    refresh();
     return res.data;
-  } catch (error) {
+  } catch {
     Notify.create({
       message: t("message.error", { action: t("action.import") }),
       type: "negative"
     });
-    throw error;
   }
 }
 </script>

@@ -1,7 +1,7 @@
 import { http, HttpResponse } from "msw";
 import { SERVER_URL } from "@/constants";
 import type { Dictionary } from "@/types";
-import { applyFilters, randomInt } from "../util";
+import { applyFilters, randomInt } from "./util";
 
 const datas: Dictionary[] = [
   100, 200, 300, 400, 500, 600, 700, 800, 900, 1000

@@ -168,7 +168,7 @@ export default {
     roles: "角色",
     privileges: "权限",
     users: "用户",
-    dictionaries: "字典",
+    dictionaries: "数据字典",
     regions: "行政区划",
     faq: "常见问题",
     files: "文件记录",

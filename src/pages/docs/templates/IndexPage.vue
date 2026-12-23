@@ -113,6 +113,7 @@
       </template>
       <template v-slot:top-right>
         <q-btn
+          v-if="hasAction($route.name, 'create')"
           title="create"
           round
           padding="xs"
@@ -123,6 +124,7 @@
           @click="saveRow()"
         />
         <q-btn
+          v-if="hasAction($route.name, 'import')"
           title="import"
           round
           padding="xs"
@@ -134,6 +136,7 @@
           @click="importRow"
         />
         <q-btn
+          v-if="hasAction($route.name, 'export')"
           title="export"
           round
           padding="xs"
@@ -155,6 +158,7 @@
       <template v-slot:body-cell-id="props">
         <q-td :props="props">
           <q-btn
+            v-if="hasAction($route.name, 'modify')"
             title="modify"
             padding="xs"
             flat
@@ -164,6 +168,7 @@
             @click="saveRow(props.row.id)"
           />
           <q-btn
+            v-if="hasAction($route.name, 'config')"
             title="config"
             padding="xs"
             flat
@@ -173,13 +178,14 @@
             @click="configRow(props.row)"
           />
           <q-btn
+            v-if="hasAction($route.name, 'remove')"
             title="remove"
             padding="xs"
             flat
             round
             color="negative"
             :icon="actionIcon('remove')"
-            @click="removeRow(props.row.id)"
+            @click="removeRow(props.row.id, props.row.name)"
             class="q-mt-none q-ml-sm"
           />
         </q-td>
@@ -199,9 +205,9 @@ import {
 import DocRender from "@/components/DocRender.vue";
 import SheetRender from "@/components/SheetRender.vue";
 import type { Template, Filter, Pagination } from "@/types";
-import { exportTable, actionIcon } from "@/utils";
+import { exportTable, actionIcon, hasAction } from "@/utils";
 import type { QTable, QTableColumn, QTableProps } from "quasar";
-import { Notify } from "quasar";
+import { Dialog, Notify } from "quasar";
 import { onMounted, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -275,11 +281,9 @@ async function onRequest(
 
     rows.value = res.data.content;
     pagination.value.rowsNumber = res.data.totalElements;
-  } catch (error) {
+  } catch {
     rows.value = [];
     pagination.value.rowsNumber = 0;
-
-    throw error;
   } finally {
     loading.value = false;
   }
@@ -295,9 +299,8 @@ async function saveRow(id?: number) {
     try {
       const res = await fetchTemplate(id);
       form.value = res.data;
-    } catch (error) {
+    } catch {
       form.value = { ...initialValues };
-      throw error;
     }
   }
   visible.value = true;
@@ -312,21 +315,41 @@ function importRow() {
   importVisible.value = true;
 }
 
-async function removeRow(id: number) {
-  try {
-    await removeTemplate(id);
-    refresh();
-    Notify.create({
-      message: t("message.success", { action: t("action.remove") }),
-      type: "positive"
-    });
-  } catch (error) {
-    Notify.create({
-      message: t("message.error", { action: t("action.remove") }),
-      type: "negative"
-    });
-    throw error;
-  }
+function removeRow(id: number, name: string) {
+  Dialog.create({
+    title: t("action.remove"),
+    message: t("tips.removeWarning", { module: "templates", data: name }),
+    html: true,
+    cancel: {
+      label: t("action.cancel"),
+      flat: true,
+      color: "primary"
+    },
+    ok: {
+      label: t("tips.removeButtonText"),
+      flat: true,
+      color: "negative"
+    },
+    persistent: true
+  }).onOk(async () => {
+    if (id === null) {
+      return;
+    }
+
+    try {
+      await removeTemplate(id);
+      refresh();
+      Notify.create({
+        message: t("message.success", { action: t("action.remove") }),
+        type: "positive"
+      });
+    } catch {
+      Notify.create({
+        message: t("message.error", { action: t("action.remove") }),
+        type: "negative"
+      });
+    }
+  });
 }
 
 async function onSubmit() {
@@ -346,14 +369,13 @@ async function onSubmit() {
     });
 
     refresh();
-  } catch (error) {
+  } catch {
     Notify.create({
       message: t("message.error", {
         action: form.value.id ? t("action.modify") : t("action.create")
       }),
       type: "negative"
     });
-    throw error;
   }
 }
 </script>

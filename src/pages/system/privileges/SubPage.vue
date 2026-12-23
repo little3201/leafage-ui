@@ -135,6 +135,7 @@
         <q-td v-for="col in props.cols" :key="col.name">
           <div v-if="col.name === 'id'" class="text-right">
             <q-btn
+              v-if="hasAction($route.name, 'modify')"
               title="modify"
               padding="xs"
               flat
@@ -226,7 +227,7 @@ import {
 } from "@/api/system/privileges";
 import { actionTypes, pageIcons } from "@/constants";
 import type { Dictionary, Privilege } from "@/types";
-import { visibleArray, actionIcon } from "@/utils";
+import { visibleArray, actionIcon, hasAction } from "@/utils";
 import type { QTable, QTableColumn } from "quasar";
 import { Notify } from "quasar";
 import { onMounted, ref } from "vue";
@@ -285,9 +286,8 @@ async function onRequest() {
     try {
       const res = await retrievePrivilegeSubset(props.superiorId);
       rows.value = res.data;
-    } catch (error) {
+    } catch {
       rows.value = [];
-      throw error;
     } finally {
       loading.value = false;
     }
@@ -299,8 +299,19 @@ function refresh() {
 }
 
 async function enableRow(id: number) {
-  await enablePrivilege(id);
-  refresh();
+  try {
+    await enablePrivilege(id);
+    refresh();
+    Notify.create({
+      message: t("message.success", { action: t("action.enable") }),
+      type: "positive"
+    });
+  } catch {
+    Notify.create({
+      message: t("message.error", { action: t("action.enable") }),
+      type: "negative"
+    });
+  }
 }
 
 async function saveRow(id: number) {
@@ -310,9 +321,8 @@ async function saveRow(id: number) {
     try {
       const res = await fetchPrivilege(id);
       form.value = res.data;
-    } catch (error) {
+    } catch {
       form.value = { ...initialValues };
-      throw error;
     }
   }
   visible.value = true;
@@ -331,14 +341,13 @@ async function onSubmit() {
       });
 
       refresh();
-    } catch (error) {
+    } catch {
       Notify.create({
         message: t("message.error", {
           action: form.value.id ? t("action.modify") : t("action.create")
         }),
         type: "negative"
       });
-      throw error;
     }
   }
 }

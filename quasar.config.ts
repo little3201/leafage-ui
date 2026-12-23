@@ -117,7 +117,7 @@ export default defineConfig(ctx => {
       // directives: [],
 
       // Quasar plugins
-      plugins: ["Notify", "Cookies"]
+      plugins: ["Notify", "Dialog", "Cookies"]
     },
 
     // animations: 'all', // --- includes all animations

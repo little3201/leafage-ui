@@ -102,6 +102,7 @@
       </template>
       <template v-slot:top-right>
         <q-btn
+          v-if="hasAction($route.name, 'clear')"
           title="clear"
           round
           padding="xs"
@@ -111,6 +112,7 @@
           :icon="actionIcon('clear')"
         />
         <q-btn
+          v-if="hasAction($route.name, 'export')"
           title="export"
           round
           padding="xs"
@@ -182,13 +184,14 @@
       <template v-slot:body-cell-id="props">
         <q-td :props="props">
           <q-btn
+            v-if="hasAction($route.name, 'remove')"
             title="remove"
             padding="xs"
             flat
             round
             color="negative"
             :icon="actionIcon('remove')"
-            @click="removeRow(props.row.id)"
+            @click="removeRow(props.row.id, props.row.name)"
           />
         </q-td>
       </template>
@@ -204,9 +207,9 @@ import {
 } from "@/api/logs/scheduler-logs";
 import { shceduleStatus, shceduleStatusIcon } from "@/constants";
 import type { Filter, Pagination, SchedulerLog } from "@/types";
-import { exportTable, formatDuration, actionIcon } from "@/utils";
+import { exportTable, formatDuration, actionIcon, hasAction } from "@/utils";
 import type { QTable, QTableColumn, QTableProps } from "quasar";
-import { date, Notify } from "quasar";
+import { date, Dialog, Notify } from "quasar";
 import { onMounted, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -285,11 +288,9 @@ async function onRequest(
 
     rows.value = res.data.content;
     pagination.value.rowsNumber = res.data.totalElements;
-  } catch (error) {
+  } catch {
     rows.value = [];
     pagination.value.rowsNumber = 0;
-
-    throw error;
   } finally {
     loading.value = false;
   }
@@ -304,27 +305,46 @@ async function showRow(id: number) {
   try {
     const res = await fetchSchedulerLog(id);
     row.value = res.data;
-  } catch (error) {
+  } catch {
     row.value = { ...initialValues };
-    throw error;
   }
   visible.value = true;
 }
 
-async function removeRow(id: number) {
-  try {
-    await removeSchedulerLog(id);
-    refresh();
-    Notify.create({
-      message: t("message.success", { action: t("action.remove") }),
-      type: "positive"
-    });
-  } catch (error) {
-    Notify.create({
-      message: t("message.error", { action: t("action.remove") }),
-      type: "negative"
-    });
-    throw error;
-  }
+function removeRow(id: number, name: string) {
+  Dialog.create({
+    title: t("action.remove"),
+    message: t("tips.removeWarning", { module: "schedulerLogs", data: name }),
+    html: true,
+    cancel: {
+      label: t("action.cancel"),
+      flat: true,
+      color: "primary"
+    },
+    ok: {
+      label: t("tips.removeButtonText"),
+      flat: true,
+      color: "negative"
+    },
+    persistent: true
+  }).onOk(async () => {
+    if (id === null) {
+      return;
+    }
+
+    try {
+      await removeSchedulerLog(id);
+      refresh();
+      Notify.create({
+        message: t("message.success", { action: t("action.remove") }),
+        type: "positive"
+      });
+    } catch {
+      Notify.create({
+        message: t("message.error", { action: t("action.remove") }),
+        type: "negative"
+      });
+    }
+  });
 }
 </script>

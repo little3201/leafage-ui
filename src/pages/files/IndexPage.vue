@@ -70,6 +70,7 @@
                 }
               ]"
               :factory="onUpload"
+              @uploaded="onUploaded"
             />
           </q-card-section>
 
@@ -217,6 +218,7 @@
               @click="refresh"
             />
             <q-btn
+              v-if="hasAction($route.name, 'upload')"
               title="upload"
               round
               padding="xs"
@@ -279,6 +281,7 @@
           <template v-slot:body-cell-id="props">
             <q-td :props="props">
               <q-btn
+                v-if="hasAction($route.name, 'download')"
                 title="download"
                 padding="xs"
                 flat
@@ -288,13 +291,14 @@
                 @click="downloadRow(props.row.id)"
               />
               <q-btn
+                v-if="hasAction($route.name, 'remove')"
                 title="remove"
                 padding="xs"
                 flat
                 round
                 color="negative"
                 :icon="actionIcon('remove')"
-                @click="removeRow(props.row.id)"
+                @click="removeRow(props.row.id, props.row.name)"
                 class="q-ml-sm"
               />
             </q-td>
@@ -316,8 +320,8 @@ import {
 import { useUserStore } from "@/stores/user";
 import type { FileRecord, Filter, Pagination } from "@/types";
 import type { QTable, QTableColumn, QTableProps } from "quasar";
-import { date, format, Notify } from "quasar";
-import { actionIcon } from "@/utils";
+import { date, Dialog, format, Notify } from "quasar";
+import { actionIcon, hasAction } from "@/utils";
 import { onMounted, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -405,11 +409,9 @@ async function onRequest(
 
     rows.value = res.data.content;
     pagination.value.rowsNumber = res.data.totalElements;
-  } catch (error) {
+  } catch {
     rows.value = [];
     pagination.value.rowsNumber = 0;
-
-    throw error;
   } finally {
     loading.value = false;
   }
@@ -424,9 +426,8 @@ async function showRow(id: number | undefined) {
     try {
       const res = await fetchFile(id);
       row.value = res.data;
-    } catch (error) {
+    } catch {
       row.value = { ...initialValues };
-      throw error;
     }
   }
   visible.value = true;
@@ -436,26 +437,27 @@ function uploadRow() {
   uploadVisible.value = true;
 }
 
+function onUploaded() {
+  uploadVisible.value = false;
+  refresh();
+  Notify.create({
+    message: t("message.success", { action: t("action.import") }),
+    type: "positive"
+  });
+}
+
 async function onUpload(files: readonly File[]) {
   if (!files || files.length === 0 || !files[0]) {
     throw new Error("No file provided");
   }
   try {
     const res = await uploadFile(files[0]);
-    uploadVisible.value = false;
-    Notify.create({
-      message: t("message.success", { action: t("action.import") }),
-      type: "positive"
-    });
-
-    refresh();
     return res.data;
-  } catch (error) {
+  } catch {
     Notify.create({
       message: t("message.error", { action: t("action.import") }),
       type: "negative"
     });
-    throw error;
   }
 }
 
@@ -466,30 +468,49 @@ async function downloadRow(id: number) {
       message: t("message.success", { action: t("action.download") }),
       type: "positive"
     });
-  } catch (error) {
+  } catch {
     Notify.create({
       message: t("message.error", { action: t("action.download") }),
       type: "negative"
     });
-    throw error;
   }
 }
 
-async function removeRow(id: number) {
-  try {
-    await removeFile(id);
-    refresh();
-    Notify.create({
-      message: t("message.success", { action: t("action.remove") }),
-      type: "positive"
-    });
-  } catch (error) {
-    Notify.create({
-      message: t("message.error", { action: t("action.remove") }),
-      type: "negative"
-    });
-    throw error;
-  }
+function removeRow(id: number, name: string) {
+  Dialog.create({
+    title: t("action.remove"),
+    message: t("tips.removeWarning", { module: "files", data: name }),
+    html: true,
+    cancel: {
+      label: t("action.cancel"),
+      flat: true,
+      color: "primary"
+    },
+    ok: {
+      label: t("tips.removeButtonText"),
+      flat: true,
+      color: "negative"
+    },
+    persistent: true
+  }).onOk(async () => {
+    if (id === null) {
+      return;
+    }
+
+    try {
+      await removeFile(id);
+      refresh();
+      Notify.create({
+        message: t("message.success", { action: t("action.remove") }),
+        type: "positive"
+      });
+    } catch {
+      Notify.create({
+        message: t("message.error", { action: t("action.remove") }),
+        type: "negative"
+      });
+    }
+  });
 }
 
 function onSubmit() {
