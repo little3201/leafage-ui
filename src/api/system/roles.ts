@@ -1,6 +1,6 @@
 import { api } from "@/boot/axios";
 import { SERVER_URL } from "@/constants";
-import type { Filter, Role, Pagination } from "@/types";
+import type { Filter, Role, Pagination, PrivilegeActions } from "@/types";
 import { dealFilters } from "@/utils";
 
 /**
@@ -98,75 +98,13 @@ export const removeRole = (id: number) => {
 };
 
 /**
- * Relation members for a specific row
+ * Authorize privileges for a specific row
  * @param id Row ID
- * @param usernames usernames
+ * @param authorities Privilege actions
+ * @returns Authorize result
  */
-export const relationRoleMembers = (id: number, usernames: string[]) => {
-  return api.patch(`${SERVER_URL.ROLE}/${id}/members`, usernames);
-};
-
-/**
- * Remove members for a specific row
- * @param id Row ID
- * @param usernames usernames
- */
-export const removeRoleMembers = (id: number, usernames: string[]) => {
-  const params = usernames ? { usernames: usernames.join(",") } : {};
-  return api.delete(`${SERVER_URL.ROLE}/${id}/members`, { params });
-};
-
-/**
- * Relation roles for a specific row
- * @param id Row ID
- * @param roleIds Role ids
- */
-export const relationRoleRoles = (id: number, roleIds: number[]) => {
-  return api.patch(`${SERVER_URL.ROLE}/${id}/roles`, roleIds);
-};
-
-/**
- * Remove members for a specific row
- * @param id Row ID
- * @param roleIds Role ids
- */
-export const removeRoleRoles = (id: number, roleIds: number[]) => {
-  const params = roleIds ? { roleIds: roleIds.join(",") } : {};
-  return api.delete(`${SERVER_URL.ROLE}/${id}/roles`, { params });
-};
-
-/**
- * Relation privileges for a specific row
- * @param id Row ID
- * @param privilegeId Privilege id
- * @param action Action
- */
-export const relationRolePrivileges = (
-  id: number,
-  privilegeId: number,
-  action?: string
-) => {
-  return api.patch(
-    `${SERVER_URL.ROLE}/${id}/privileges/${privilegeId}`,
-    {},
-    { params: { action } }
-  );
-};
-
-/**
- * Remove privileges for a specific row
- * @param id Row ID
- * @param privilegeId Privilege id
- * @param action Action
- */
-export const removeRolePrivileges = (
-  id: number,
-  privilegeId: number,
-  action?: string
-) => {
-  return api.delete(`${SERVER_URL.ROLE}/${id}/privileges/${privilegeId}`, {
-    params: { action }
-  });
+export const authorize = (id: number, authorities: PrivilegeActions[]) => {
+  return api.patch(`${SERVER_URL.ROLE}/${id}/privileges`, authorities);
 };
 
 /**

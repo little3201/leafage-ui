@@ -1,7 +1,7 @@
 <template>
   <q-page padding>
     <q-dialog v-model="visible" persistent>
-      <q-card style="width: 34em">
+      <q-card class="full-width" style="max-width: 34em">
         <q-form @submit="onSubmit">
           <q-card-section>
             <div class="text-h6">{{
@@ -53,6 +53,43 @@
             />
           </q-card-actions>
         </q-form>
+      </q-card>
+    </q-dialog>
+
+    <q-dialog v-model="authorizeVisible" persistent>
+      <q-card class="full-width" style="max-width: 60em">
+        <q-card-section>
+          <div class="text-h6">{{ $t("action.authorize") }}</div>
+        </q-card-section>
+
+        <q-card-section>
+          <AuthorizeConfig
+            ref="authorizeRef"
+            :target-id="form.id"
+            :selected="authorities"
+          />
+        </q-card-section>
+
+        <q-separator />
+
+        <q-card-actions align="right">
+          <q-btn
+            title="cancel"
+            type="reset"
+            unelevated
+            :label="$t('action.cancel')"
+            v-close-popup
+          />
+          <q-btn
+            title="submit"
+            type="submit"
+            flat
+            :loading="authorizeLoading"
+            :label="$t('action.submit')"
+            color="primary"
+            @click="onAuthorizeSubmit"
+          />
+        </q-card-actions>
       </q-card>
     </q-dialog>
 
@@ -134,7 +171,9 @@
 
       <template v-slot:header="props">
         <q-tr :props="props">
-          <q-th auto-width />
+          <q-th auto-width>
+            <q-checkbox dense color="primary" v-model="props.selected" />
+          </q-th>
           <q-th v-for="col in props.cols" :key="col.name" :props="props">
             {{ $t(`label.${col.label}`) }}
           </q-th>
@@ -174,7 +213,7 @@
             color="primary"
             :icon="actionIcon('modify')"
             @click="saveRow(props.row)"
-            class="q-mx-sm"
+            class="q-ml-sm"
           />
           <q-btn
             v-if="hasAction($route.name, 'remove')"
@@ -226,6 +265,7 @@
 
 <script setup lang="ts">
 import {
+  authorize,
   createRole,
   enableRole,
   importRoles,
@@ -240,12 +280,15 @@ import type { QTable, QTableColumn, QTableProps } from "quasar";
 import { Dialog, Notify } from "quasar";
 import { onMounted, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import AuthorizeConfig from "../privileges/AuthorizeConfig.vue";
 
 const { t } = useI18n();
 
 const visible = ref<boolean>(false);
 const importVisible = ref<boolean>(false);
 const authorizeVisible = ref<boolean>(false);
+const authorizeLoading = ref<boolean>(false);
+const authorizeRef = ref<InstanceType<typeof AuthorizeConfig>>();
 
 const tableRef = ref<QTable>();
 const rows = ref<Array<Role>>([]);
@@ -357,7 +400,7 @@ async function saveRow(row?: Role) {
 function removeRow(id: number, name: string) {
   Dialog.create({
     title: t("action.remove"),
-    message: t("tips.removeWarning", { module: "roles", data: name }),
+    message: t("tips.removeWarning", { module: t("page.roles"), data: name }),
     html: true,
     cancel: {
       label: t("action.cancel"),
@@ -407,6 +450,33 @@ async function authorizeRow(id: number) {
   }
 
   authorizeVisible.value = true;
+}
+
+/**
+ * 授权提交
+ */
+async function onAuthorizeSubmit() {
+  if (!form.value.id) return;
+
+  const authorities = authorizeRef.value?.checkedAuthorities();
+  if (!authorities) return;
+
+  authorizeLoading.value = true;
+  try {
+    await authorize(form.value.id, authorities);
+    authorizeVisible.value = false;
+    Notify.create({
+      message: t("message.success", { action: t("action.authorize") }),
+      type: "positive"
+    });
+  } catch {
+    Notify.create({
+      message: t("message.error", { action: t("action.authorize") }),
+      type: "negative"
+    });
+  } finally {
+    authorizeLoading.value = false;
+  }
 }
 
 async function onSubmit() {

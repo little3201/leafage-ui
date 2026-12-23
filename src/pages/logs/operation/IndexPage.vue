@@ -130,7 +130,9 @@
 
       <template v-slot:header="props">
         <q-tr :props="props">
-          <q-th auto-width />
+          <q-th auto-width>
+            <q-checkbox dense color="primary" v-model="props.selected" />
+          </q-th>
           <q-th v-for="col in props.cols" :key="col.name" :props="props">
             <span v-if="col.label === 'body'">{{
               $t("label.request.body")
@@ -325,7 +327,10 @@ async function showRow(id: number) {
 function removeRow(id: number, module: string) {
   Dialog.create({
     title: t("action.remove"),
-    message: t("tips.removeWarning", { module: "operationLogs", data: module }),
+    message: t("tips.removeWarning", {
+      module: t("page.operationLogs"),
+      data: module
+    }),
     html: true,
     cancel: {
       label: t("action.cancel"),

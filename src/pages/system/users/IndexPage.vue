@@ -1,7 +1,7 @@
 <template>
   <q-page padding>
     <q-dialog v-model="visible" persistent>
-      <q-card style="width: 34em">
+      <q-card class="full-width" style="max-width: 34em">
         <q-form @submit="onSubmit">
           <q-card-section>
             <div class="text-h6">{{
@@ -208,14 +208,18 @@
             class="q-mx-sm"
           />
           <q-btn
-            v-if="hasAction($route.name, 'remove')"
+            v-if="
+              hasAction($route.name, 'remove') &&
+              user &&
+              user.id !== props.row.id
+            "
             title="remove"
             padding="xs"
             flat
             round
             color="negative"
             :icon="actionIcon('remove')"
-            @click="removeRow(props.row.id, props.row.username)"
+            @click="removeRow(props.row.id, props.row.fullName)"
           />
         </q-td>
       </template>
@@ -257,11 +261,14 @@ import {
 import type { Filter, Pagination, User } from "@/types";
 import { exportTable, actionIcon, hasAction } from "@/utils";
 import type { QTable, QTableColumn, QTableProps } from "quasar";
+import { useUserStore } from "@/stores/user";
 import { Dialog, Notify } from "quasar";
 import { onMounted, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
+const userStore = useUserStore();
+const { user } = userStore;
 
 const visible = ref<boolean>(false);
 const importVisible = ref<boolean>(false);
@@ -397,10 +404,13 @@ async function saveRow(row?: User) {
   visible.value = true;
 }
 
-function removeRow(id: number, username: string) {
+function removeRow(id: number, fullName: string) {
   Dialog.create({
     title: t("action.remove"),
-    message: t("tips.removeWarning", { module: "users", data: username }),
+    message: t("tips.removeWarning", {
+      module: t("page.users"),
+      data: fullName
+    }),
     html: true,
     cancel: {
       label: t("action.cancel"),

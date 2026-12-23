@@ -264,6 +264,8 @@ export default {
       "The message was sent over 30 minutes ago, so it can't be undone.",
     welcome: "Hi! Welcome Back.",
     subtitle: "Please sign in to continue exploring.",
-    forgotPassword: "Forgot The Password ?"
+    forgotPassword: "Forgot The Password ?",
+    authorizeHint:
+      "Selecting a menu grants view permission; configure other action permissions separately."
   }
 };

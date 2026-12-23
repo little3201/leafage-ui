@@ -158,6 +158,9 @@
 
           <template v-slot:header="props">
             <q-tr :props="props">
+              <q-th auto-width>
+                <q-checkbox dense color="primary" v-model="props.selected" />
+              </q-th>
               <q-th v-for="col in props.cols" :key="col.name" :props="props">
                 {{ $t(`label.${col.label}`) }}
               </q-th>
@@ -166,6 +169,9 @@
 
           <template v-slot:body="props">
             <q-tr :props="props">
+              <q-td auto-width>
+                <q-checkbox dense color="primary" v-model="props.selected" />
+              </q-td>
               <q-td v-for="col in props.cols" :key="col.name">
                 <div v-if="col.name === 'id'" class="text-right">
                   <q-btn
@@ -431,7 +437,7 @@ async function saveRow(id?: number) {
 function removeRow(id: number, name: string) {
   Dialog.create({
     title: t("action.remove"),
-    message: t("tips.removeWarning", { module: "regions", data: name }),
+    message: t("tips.removeWarning", { module: t("page.regions"), data: name }),
     html: true,
     cancel: {
       label: t("action.cancel"),

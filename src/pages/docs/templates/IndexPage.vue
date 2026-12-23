@@ -318,7 +318,10 @@ function importRow() {
 function removeRow(id: number, name: string) {
   Dialog.create({
     title: t("action.remove"),
-    message: t("tips.removeWarning", { module: "templates", data: name }),
+    message: t("tips.removeWarning", {
+      module: t("page.templates"),
+      data: name
+    }),
     html: true,
     cancel: {
       label: t("action.cancel"),

@@ -11,6 +11,8 @@ export const actionIcons: Record<string, string> = {
   relation: "link",
   member: "group_add",
   authorize: "privacy_tip",
+  read: "visibility",
+  role: "manage_accounts",
   config: "plug_connect",
   execute: "motion_play",
   enable: "check_circle",

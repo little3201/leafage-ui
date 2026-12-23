@@ -259,6 +259,7 @@ export default {
     revokeTimeoutText: "消息發佈時間已超過30分鐘，無法撤銷。",
     welcome: "嗨！歡迎回來",
     subtitle: "請填寫您的帳號和密碼，讓我們繼續探索",
-    forgotPassword: "忘記密碼 ？"
+    forgotPassword: "忘記密碼 ？",
+    authorizeHint: "選中選單即表示擁有查看權限，其他操作權限需要進行配置。"
   }
 };

@@ -310,7 +310,10 @@ function importRow() {
 function removeRow(id: number, title: string) {
   Dialog.create({
     title: t("action.remove"),
-    message: t("tips.removeWarning", { module: "archives", data: title }),
+    message: t("tips.removeWarning", {
+      module: t("page.archives"),
+      data: title
+    }),
     html: true,
     cancel: {
       label: t("action.cancel"),

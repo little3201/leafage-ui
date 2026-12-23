@@ -479,7 +479,7 @@ async function downloadRow(id: number) {
 function removeRow(id: number, name: string) {
   Dialog.create({
     title: t("action.remove"),
-    message: t("tips.removeWarning", { module: "files", data: name }),
+    message: t("tips.removeWarning", { module: t("page.files"), data: name }),
     html: true,
     cancel: {
       label: t("action.cancel"),
