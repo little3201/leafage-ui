@@ -200,13 +200,7 @@
                 class="q-pr-sm"
               />{{ $t(`page.${col.value}`) }}
             </div>
-            <div
-              v-else-if="
-                col.name === 'actions' &&
-                props.row.actions &&
-                props.row.actions.length > 0
-              "
-            >
+            <div v-else-if="col.name === 'actions'">
               <q-chip
                 v-for="(item, index) in visibleArray<string>(
                   props.row.actions,

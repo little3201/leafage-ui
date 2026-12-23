@@ -11,7 +11,7 @@
             dense
             flat
             round
-            icon="sym_r_menu"
+            icon="sym_r_dock_to_right"
             @click="miniState = !miniState"
             class="cursor-pointer"
           />

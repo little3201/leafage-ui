@@ -54,6 +54,7 @@ export default defineConfig(ctx => {
       defineEnv: {
         API: "/api",
         CLIENT_ID: "pkce-client",
+        SERVER_AUTH_URI: "http://127.0.0.1:8761",
         SERVER_BASE_URI: "http://127.0.0.1:8760",
         APP_TITLE: "Leafage"
       },

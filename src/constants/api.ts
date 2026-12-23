@@ -9,7 +9,7 @@ const SERVER_PREFIX = {
 export const SERVER_URL = {
   TOKEN: SERVER_PREFIX.OAUTH2.concat("/token"), // token
   AUTHORIZE: SERVER_PREFIX.OAUTH2.concat("/authorize"), // 认证
-  LOGOUT: "/connect/logout", // 登出
+  LOGOUT: "/logout", // 登出
 
   // auth
   USER: SERVER_PREFIX.AUTH.concat("/users"), // 用户
