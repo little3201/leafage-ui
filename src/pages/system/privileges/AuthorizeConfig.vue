@@ -36,8 +36,7 @@
           <q-expansion-item
             v-for="node in selectedNodes"
             :key="node.id!"
-            dense
-            :icon="pageIcon(node.name)"
+            :content-inset-level="0.6"
             :label="$t(`page.${node.name}`)"
           >
             <template #header>
@@ -62,29 +61,28 @@
               </q-item-section>
             </template>
 
-            <q-list dense>
-              <q-item
+            <div class="row items-center q-gutter-md q-pa-sm">
+              <q-checkbox
                 v-for="action in node.meta.actions ?? []"
                 :key="action"
                 dense
+                color="primary"
+                :model-value="getActions(node.id!).includes(action)"
+                @update:model-value="
+                  (value: boolean | null) =>
+                    toggleAction(node.id!, action, value === true)
+                "
               >
-                <q-item-section avatar class="q-pr-none">
-                  <q-icon :name="actionIcon(action)" size="sm" />
-                </q-item-section>
-                <q-item-section>
-                  <q-checkbox
-                    dense
-                    color="primary"
-                    :model-value="getActions(node.id!).includes(action)"
-                    :label="$t(`action.${action}`)"
-                    @update:model-value="
-                      (value: boolean | null) =>
-                        toggleAction(node.id!, action, value === true)
-                    "
+                <div class="row items-center no-wrap">
+                  <q-icon
+                    :name="actionIcon(action)"
+                    size="xs"
+                    class="q-mr-xs"
                   />
-                </q-item-section>
-              </q-item>
-            </q-list>
+                  <span>{{ $t(`action.${action}`) }}</span>
+                </div>
+              </q-checkbox>
+            </div>
           </q-expansion-item>
         </q-list>
       </div>
