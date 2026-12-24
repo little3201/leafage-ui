@@ -50,10 +50,15 @@ api.interceptors.response.use(
       abortControllerMap.delete(uniqueKey);
     }
 
+    if (axios.isCancel(error)) {
+      return Promise.reject(error);
+    }
+
     if (error.response?.status === 401) {
       cancelAllRequest();
       signIn();
     }
+    return Promise.reject(error);
   }
 );
 
