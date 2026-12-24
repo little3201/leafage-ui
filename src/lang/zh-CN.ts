@@ -45,7 +45,7 @@ export default {
     request: {
       body: "请求体"
     },
-    operateBy: "操作人",
+    operatedBy: "操作人",
     operatedAt: "操作时间",
     module: "模块",
     sessionId: "会话ID",
@@ -186,7 +186,7 @@ export default {
     roles: "角色",
     privileges: "权限",
     users: "用户",
-    dictionaries: "字典",
+    dictionaries: "数据字典",
     regions: "行政区划",
     faq: "常见问题",
     files: "文件记录",

@@ -15,7 +15,8 @@ for (let i = 1; i < 5; i++) {
         randomInt(5)
       ] || "admin",
     fullName: "Name_" + i,
-    email: "use***" + "@**t.com"
+    email: "use***" + "@**t.com",
+    enabled: i % 3 > 0
   };
   users.push(row);
 }

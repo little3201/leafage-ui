@@ -402,7 +402,7 @@ async function onAuthorizeSubmit() {
               height="1.25em"
             />{{ $t("action.modify") }}
           </ElButton>
-          <template v-if="!row.builtIn">
+          <template>
             <ElButton
               v-if="hasAction($route.name, 'remove')"
               title="remove"
@@ -516,7 +516,7 @@ async function onAuthorizeSubmit() {
           <ElFormItem :label="$t('label.code')" prop="code">
             <ElInput
               v-model="form.code"
-              :disabled="form.builtIn"
+              :disabled="form.id"
               @input="
                 form.code = form.code.toUpperCase().replace(/[^A-Z]/g, '')
               "

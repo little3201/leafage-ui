@@ -9,6 +9,6 @@ export interface OperationLog extends AudtiMetadata {
   message?: string;
   status?: string;
   duration?: number;
-  operateBy?: string;
+  operatedBy?: string;
   operatedAt?: Date;
 }

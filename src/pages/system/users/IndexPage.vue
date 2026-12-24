@@ -24,12 +24,15 @@ import {
 } from "@/api/system/users";
 import { retrieveRoles } from "@/api/system/roles";
 import { actionTypes } from "@/constants";
+import { useUserStore } from "@/stores/user";
 import type { Filter, Pagination, User, Role } from "@/types";
 import { actionIcon, exportToCSV, hasAction, visibleArray } from "@/utils";
 import { onMounted, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
+const userStore = useUserStore();
+const { user } = userStore;
 
 const loading = ref<boolean>(false);
 const datas = ref<Array<User>>([]);
@@ -483,7 +486,9 @@ async function handleTransferRoleChange(
             />{{ $t("action.modify") }}
           </ElButton>
           <ElButton
-            v-if="hasAction($route.name, 'remove')"
+            v-if="
+              hasAction($route.name, 'remove') && user && row.id !== user.id
+            "
             title="remove"
             :type="actionTypes['remove']"
             link

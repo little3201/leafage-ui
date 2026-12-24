@@ -33,7 +33,7 @@ for (let i = 1; i < 28; i++) {
       : "",
     status: ["SUCCEED", "FAILED"][randomInt(2)] || "",
     duration: randomInt(10),
-    operateBy: "admin",
+    operatedBy: "admin",
     operatedAt: new Date()
   };
   datas.push(row);
