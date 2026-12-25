@@ -1,22 +1,31 @@
 import { http, HttpResponse } from "msw";
 import { SERVER_URL } from "@/constants";
-import type { Message } from "@/types";
+import type { Message, MessageTarget } from "@/types";
 import { applyFilters, randomInt } from "../util";
 
 export const datas: Message[] = [];
+const targets: MessageTarget[] = [];
+
+for (let i = 1; i < 6; i++) {
+  targets.push({
+    id: i,
+    name: "Target_" + i
+  });
+}
 
 for (let i = 1; i < 18; i++) {
   const random = randomInt(3);
   const row: Message = {
     id: i,
     title: "The message title_" + i,
-    scope: "ALL",
-    type: ["系统公告", "部门通知", "全员信", "通知"][randomInt(4)],
+    scope: ["ALL", "USER", "GROUP", "ROLE"][randomInt(4)] || "ALL",
+    type:
+      ["系统公告", "部门通知", "全员信", "通知"][randomInt(4)] || "系统公告",
     sender: "admin",
-    targets: [],
+    targets: targets.filter((_, index) => index < randomInt(5)),
     status: ["DRAFT", "PUBLISHED", "REVOKED"][random] || "DRAFT",
     body: "This is the message body, Do you know what append with the system, it'is very nice, do you like it?",
-    publishedAt: random === 1 ? new Date() : undefined
+    publishedAt: random === 1 ? new Date() : null
   };
   datas.push(row);
 }

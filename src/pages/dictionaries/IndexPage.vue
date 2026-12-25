@@ -19,7 +19,7 @@ import {
   removeDictionary,
   retrieveDictionaries,
   retrieveDictionarySubset
-} from "@/api/system/dictionaries";
+} from "@/api/dictionaries";
 import { actionTypes } from "@/constants";
 import type { Dictionary, Filter, Pagination } from "@/types";
 import { actionIcon, exportToCSV, hasAction } from "@/utils";
@@ -488,7 +488,7 @@ function onUpload(options: UploadRequestOptions) {
           </ElTableColumn>
           <ElTableColumn
             :label="$t('label.actions')"
-            :width="filter.superiorId?.value ? 270 : 50"
+            :width="filter.superiorId?.value ? 270 : 190"
           >
             <template #default="{ row }">
               <ElButton
@@ -504,48 +504,47 @@ function onUpload(options: UploadRequestOptions) {
                   height="1.25em"
                 />{{ $t("action.modify") }}
               </ElButton>
-              <template v-if="row.superiorId">
-                <ElButton
-                  v-if="hasAction($route.name, 'remove')"
-                  title="remove"
-                  :type="actionTypes['remove']"
-                  link
-                  @click="removeRow(row.id, row.name)"
-                >
-                  <Icon
-                    :icon="actionIcon('remove')"
-                    width="1.25em"
-                    height="1.25em"
-                  />
-                  {{ $t("action.remove") }}
-                </ElButton>
-                <ElButton
-                  v-if="row.enabled && hasAction($route.name, 'disable')"
-                  title="disable"
-                  :type="actionTypes['disable']"
-                  link
-                  @click="disableRow(row)"
-                >
-                  <Icon
-                    :icon="actionIcon('disable')"
-                    width="1.25em"
-                    height="1.25em"
-                  />{{ $t("action.disable") }}
-                </ElButton>
-                <ElButton
-                  v-else-if="hasAction($route.name, 'enable')"
-                  title="enable"
-                  :type="actionTypes['enable']"
-                  link
-                  @click="enableRow(row)"
-                >
-                  <Icon
-                    :icon="actionIcon('enable')"
-                    width="1.25em"
-                    height="1.25em"
-                  />{{ $t("action.enable") }}
-                </ElButton>
-              </template>
+              <ElButton
+                v-if="row.superiorId && hasAction($route.name, 'remove')"
+                title="remove"
+                :type="actionTypes['remove']"
+                link
+                @click="removeRow(row.id, row.name)"
+              >
+                <Icon
+                  :icon="actionIcon('remove')"
+                  width="1.25em"
+                  height="1.25em"
+                />
+                {{ $t("action.remove") }}
+              </ElButton>
+
+              <ElButton
+                v-if="row.enabled && hasAction($route.name, 'disable')"
+                title="disable"
+                :type="actionTypes['disable']"
+                link
+                @click="disableRow(row)"
+              >
+                <Icon
+                  :icon="actionIcon('disable')"
+                  width="1.25em"
+                  height="1.25em"
+                />{{ $t("action.disable") }}
+              </ElButton>
+              <ElButton
+                v-else-if="hasAction($route.name, 'enable')"
+                title="enable"
+                :type="actionTypes['enable']"
+                link
+                @click="enableRow(row)"
+              >
+                <Icon
+                  :icon="actionIcon('enable')"
+                  width="1.25em"
+                  height="1.25em"
+                />{{ $t("action.enable") }}
+              </ElButton>
             </template>
           </ElTableColumn>
         </ElTable>

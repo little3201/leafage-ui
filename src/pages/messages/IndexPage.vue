@@ -17,7 +17,7 @@ import {
   revokeMessage,
   retrieveMessages
 } from "@/api/messages";
-import { retrieveDictionarySubset } from "@/api/system/dictionaries";
+import { retrieveDictionarySubset } from "@/api/dictionaries";
 import { retrieveUsers } from "@/api/system/users";
 import { retrieveGroupTree } from "@/api/system/groups";
 import { retrieveRoles } from "@/api/system/roles";
@@ -195,7 +195,6 @@ async function loadRoles(query: string) {
   try {
     const filter: Filter<Role> = {
       name: { op: "like", value: query },
-      builtIn: { op: "eq", value: false },
       enabled: { op: "eq", value: true }
     };
     const res = await retrieveRoles({ page: 1, size: 10 }, filter);
@@ -445,6 +444,7 @@ async function onChange(value: string) {
       <ElTableColumn prop="targets" :label="$t('label.targets')">
         <template #default="{ row }">
           <ElTag
+            effect="plain"
             v-for="(item, index) in visibleArray<MessageTarget>(row.targets, 3)"
             :key="index"
             :type="messageScopeTypes[row.scope]"
@@ -458,11 +458,12 @@ async function onChange(value: string) {
             trigger="hover"
           >
             <template #reference>
-              <ElTag :type="messageScopeTypes[row.scope]">
+              <ElTag effect="plain" :type="messageScopeTypes[row.scope]">
                 +{{ row.targets.length - 3 }}
               </ElTag>
             </template>
             <ElTag
+              effect="plain"
               v-for="(item, index) in row.targets.slice(3)"
               :key="index"
               :type="messageScopeTypes[row.scope]"
@@ -474,21 +475,15 @@ async function onChange(value: string) {
         </template>
       </ElTableColumn>
       <ElTableColumn
-        show-overflow-tooltip
-        prop="body"
-        :label="$t('label.body')"
-      />
-      <ElTableColumn
         prop="status"
         :label="$t('label.status')"
         align="center"
         sortable
       >
         <template #default="{ row }">
-          <ElBadge is-dot :type="messageStatus[row.status]" class="mr-1" />
-          <ElText :type="messageStatus[row.status]">
+          <ElTag :type="messageStatus[row.status]" round effect="dark">
             {{ row.status }}
-          </ElText>
+          </ElTag>
         </template>
       </ElTableColumn>
       <ElTableColumn prop="publishedAt" :label="$t('label.publishedAt')">

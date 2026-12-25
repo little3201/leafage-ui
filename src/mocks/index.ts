@@ -20,7 +20,7 @@ import { operationLogsHandlers } from "./logs/operation-logs";
 import { schedulersHandlers } from "./scheduler";
 import { schedulerLogsHandlers } from "./scheduler/logs";
 import { regionsHandlers } from "./regions";
-import { dictionariesHandlers } from "./system/dictionaries";
+import { dictionariesHandlers } from "./dictionaries";
 import { groupsHandlers } from "./system/groups";
 import { privilegesHandlers } from "./system/privileges";
 import { rolesHandlers } from "./system/roles";

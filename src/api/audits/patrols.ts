@@ -1,6 +1,6 @@
 import { api } from "@/boot/axios";
 import { SERVER_URL } from "@/constants";
-import type { SafetyPatrol, Filter, Pagination } from "@/types";
+import type { Patrol, Filter, Pagination } from "@/types";
 import { dealFilters } from "@/utils";
 
 /**
@@ -9,9 +9,9 @@ import { dealFilters } from "@/utils";
  * @param filter Optional filter or sort parameters
  * @returns Rows data
  */
-export const retrieveSafetyPatrols = (
+export const retrievePatrols = (
   pagination: Pagination,
-  filter?: Filter<SafetyPatrol>
+  filter?: Filter<Patrol>
 ) => {
   const filters = dealFilters(filter);
   return api.get(SERVER_URL.AUDIT_PATROL, {
@@ -24,7 +24,7 @@ export const retrieveSafetyPatrols = (
  * @param id Row ID
  * @returns Row data
  */
-export const fetchSafetyPatrol = (id: number) => {
+export const fetchPatrol = (id: number) => {
   return api.get(`${SERVER_URL.AUDIT_PATROL}/${id}`);
 };
 
@@ -33,7 +33,7 @@ export const fetchSafetyPatrol = (id: number) => {
  * @param row Row data
  * @returns Created row
  */
-export const createSafetyPatrol = (row: SafetyPatrol) => {
+export const createPatrol = (row: Patrol) => {
   return api.post(SERVER_URL.AUDIT_PATROL, row);
 };
 
@@ -43,7 +43,7 @@ export const createSafetyPatrol = (row: SafetyPatrol) => {
  * @param row Updated row data
  * @returns Modified row
  */
-export const modifySafetyPatrol = (id: number, row: SafetyPatrol) => {
+export const modifyPatrol = (id: number, row: Patrol) => {
   return api.put(`${SERVER_URL.AUDIT_PATROL}/${id}`, row);
 };
 
@@ -52,7 +52,7 @@ export const modifySafetyPatrol = (id: number, row: SafetyPatrol) => {
  * @param id Row ID
  * @returns Enable result
  */
-export const enableSafetyPatrol = (id: number) => {
+export const enablePatrol = (id: number) => {
   return api.patch(`${SERVER_URL.AUDIT_PATROL}/${id}/enable`);
 };
 
@@ -61,7 +61,7 @@ export const enableSafetyPatrol = (id: number) => {
  * @param id Row ID
  * @returns Disable result
  */
-export const disableSafetyPatrol = (id: number) => {
+export const disablePatrol = (id: number) => {
   return api.patch(`${SERVER_URL.AUDIT_PATROL}/${id}/disable`);
 };
 
@@ -70,6 +70,6 @@ export const disableSafetyPatrol = (id: number) => {
  * @param id Row ID
  * @returns Deletion status
  */
-export const removeSafetyPatrol = (id: number) => {
+export const removePatrol = (id: number) => {
   return api.delete(`${SERVER_URL.AUDIT_PATROL}/${id}`);
 };

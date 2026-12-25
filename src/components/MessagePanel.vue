@@ -6,7 +6,7 @@ import { globalIcons } from "@/constants";
 import { loadIcon } from "@/utils";
 import type { Message, MessageInbox, Filter } from "@/types";
 import {
-  retrieveMessageInbox,
+  retrieveMessageInboxs,
   readMessageInbox,
   readAllMessageInbox
 } from "@/api/messages/inbox";
@@ -26,7 +26,7 @@ async function load() {
   };
 
   try {
-    const res = await retrieveMessageInbox({ page: 1, size: 5 }, filter);
+    const res = await retrieveMessageInboxs({ page: 1, size: 5 }, filter);
     messages.value = res.data.content
       .sort((a: Message, b: Message) =>
         dayjs(b.publishedAt).diff(dayjs(a.publishedAt))

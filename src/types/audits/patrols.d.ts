@@ -1,5 +1,5 @@
 import type { User } from "../system/user";
 
-export interface SafetyPatrol extends User {
+export interface Patrol extends User {
   role: string;
 }

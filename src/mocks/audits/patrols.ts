@@ -1,12 +1,12 @@
 import { http, HttpResponse } from "msw";
 import { SERVER_URL } from "@/constants";
-import type { SafetyPatrol } from "@/types";
+import type { Patrol } from "@/types";
 import { applyFilters } from "../util";
 
-const datas: SafetyPatrol[] = [];
+const datas: Patrol[] = [];
 
 for (let i = 1; i < 6; i++) {
-  const row: SafetyPatrol = {
+  const row: Patrol = {
     id: i,
     username: ["admin", "zhangsan", "lisi", "wangmazi", "guangtouqiang"][i],
     fullName: "Name_" + i,
@@ -51,7 +51,7 @@ export const auditPatrolsHandlers = [
   }),
   http.post(`/api${SERVER_URL.AUDIT_PATROL}`, async ({ request }) => {
     // Read the intercepted request body as JSON.
-    const newData = (await request.json()) as SafetyPatrol;
+    const newData = (await request.json()) as Patrol;
 
     // Push the new Row to the map of all Row.
     datas.push(newData);
@@ -65,7 +65,7 @@ export const auditPatrolsHandlers = [
     async ({ params, request }) => {
       const { id } = params;
       // Read the intercepted request body as JSON.
-      const newData = (await request.json()) as SafetyPatrol;
+      const newData = (await request.json()) as Patrol;
 
       if (id && newData) {
         // Don't forget to declare a semantic "201 Created"

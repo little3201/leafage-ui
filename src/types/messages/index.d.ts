@@ -9,7 +9,7 @@ export interface Message extends AudtiMetadata {
   sender?: string;
   targets: MessageTarget[] | number[];
   status?: string;
-  publishedAt?: Date;
+  publishedAt?: Date | null;
 }
 
 export interface MessageTarget {

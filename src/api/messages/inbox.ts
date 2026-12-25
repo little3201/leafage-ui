@@ -9,7 +9,7 @@ import { dealFilters } from "@/utils";
  * @param filter Optional filter or sort parameters
  * @returns Rows data
  */
-export const retrieveMessageInbox = (
+export const retrieveMessageInboxs = (
   pagination: Pagination,
   filter?: Filter<MessageInbox>
 ) => {

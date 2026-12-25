@@ -10,7 +10,7 @@ import type {
 } from "element-plus";
 import { dayjs } from "element-plus";
 import {
-  retrieveMessageInbox,
+  retrieveMessageInboxs,
   readMessageInbox,
   readAllMessageInbox
 } from "@/api/messages/inbox";
@@ -19,9 +19,7 @@ import type { Filter, Pagination, Message, MessageInbox } from "@/types";
 import { actionIcon } from "@/utils";
 import { onMounted, reactive, ref, computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useI18n } from "vue-i18n";
 
-const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const loading = ref<boolean>(false);
@@ -46,9 +44,9 @@ const initialValues: Message = {
   type: null,
   targets: []
 };
-const data = ref<Message>({ ...initialValues });
+const row = ref<Message>({ ...initialValues });
 
-const filteredDatas = computed<Array<MessageInbox>>(() => {
+const filteredRows = computed<Array<MessageInbox>>(() => {
   const keyword = search.value.trim();
 
   return keyword
@@ -77,9 +75,10 @@ async function load() {
   loading.value = true;
 
   try {
-    const res = await retrieveMessageInbox(pagination, filter);
-    const rows = res.data.content.sort((a: MessageInbox, b: MessageInbox) =>
-      dayjs(b.message.publishedAt).diff(dayjs(a.message.publishedAt))
+    const res = await retrieveMessageInboxs(pagination, filter);
+    const sortedRows = [...res.data.content].sort(
+      (a: MessageInbox, b: MessageInbox) =>
+        dayjs(b.message.publishedAt).diff(dayjs(a.message.publishedAt))
     );
     total.value = res.data.page.totalElements;
 
@@ -92,12 +91,12 @@ async function load() {
       if (target) {
         await readRow(target.message, false);
       }
-    } else if (data.value.id) {
-      data.value = { ...data.value };
-    } else if (rows.length > 0 && rows[0].message) {
-      data.value = rows[0].message;
+    } else if (row.value.id) {
+      row.value = { ...row.value };
+    } else if (sortedRows.length > 0 && sortedRows[0]?.message) {
+      row.value = sortedRows[0]?.message;
     }
-    datas.value = rows;
+    datas.value = sortedRows;
   } catch {
     datas.value = [];
     total.value = 0;
@@ -110,10 +109,10 @@ async function load() {
  * read
  * @param row 数据
  */
-async function readRow(row: MessageInbox, clearQuery = true) {
-  data.value = { ...row.message };
-  if (row.id && row.status === "UNREAD") {
-    await readMessageInbox(row.id);
+async function readRow(data: MessageInbox, clearQuery = true) {
+  row.value = { ...data.message };
+  if (data.id && data.status === "UNREAD") {
+    await readMessageInbox(data.id);
     await load();
   }
   if (clearQuery && route.query.messageId) {
@@ -167,11 +166,11 @@ async function onRadioChange(value: string) {
 
         <ElScrollbar height="calc(100vh - 296px)">
           <ul
-            v-if="filteredDatas && filteredDatas.length > 0"
+            v-if="filteredRows && filteredRows.length > 0"
             class="list-none p-0 my-0! space-y-2"
           >
             <li
-              v-for="data in filteredDatas"
+              v-for="data in filteredRows"
               @click="readRow(data)"
               class="border border-(--el-border-color) rounded-(--el-border-radius-base) px-4 hover:bg-(--el-fill-color) cursor-pointer"
             >
@@ -191,16 +190,16 @@ async function onRadioChange(value: string) {
 
     <ElCol :span="18" :xl="20">
       <ElCard style="height: stretch">
-        <div v-if="Object.entries(data) && data.id">
+        <div v-if="row">
           <h2>
-            {{ data.title }} <ElTag>{{ data.type }}</ElTag>
+            {{ row.title }} <ElTag>{{ row.type }}</ElTag>
           </h2>
           <div class="space-x-4">
-            <ElTag>{{ $t("label.sender") }}：{{ data.sender }}</ElTag>
+            <ElTag>{{ $t("label.sender") }}：{{ row.sender }}</ElTag>
             <ElTag type="success">
               {{ $t("label.publishedAt") }}：{{
-                data.publishedAt
-                  ? dayjs(data.publishedAt).format("YYYY-MM-DD HH:mm:ss")
+                row.publishedAt
+                  ? dayjs(row.publishedAt).format("YYYY-MM-DD HH:mm:ss")
                   : ""
               }}
             </ElTag>
@@ -208,7 +207,7 @@ async function onRadioChange(value: string) {
 
           <ElDivider />
 
-          <ElText size="large">{{ data.body }}</ElText>
+          <ElText size="large">{{ row.body }}</ElText>
         </div>
 
         <ElEmpty v-else></ElEmpty>

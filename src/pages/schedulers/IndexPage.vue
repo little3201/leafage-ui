@@ -264,7 +264,11 @@ async function removeRow(id: number, name: string, startTime: string) {
       <ElTableColumn
         prop="lastExecuteTime"
         :label="$t('label.lastExecuteTime')"
-      />
+      >
+        <template #default="{ row }">
+          {{ dayjs(row.lastExecuteTime).format("YYYY-MM-DD HH:mm") }}
+        </template>
+      </ElTableColumn>
       <ElTableColumn
         prop="cronExpression"
         :label="$t('label.cronExpression')"
@@ -290,7 +294,12 @@ async function removeRow(id: number, name: string, startTime: string) {
       <ElTableColumn
         prop="nextExecuteTime"
         :label="$t('label.nextExecuteTime')"
-      />
+        sortable
+      >
+        <template #default="{ row }">
+          {{ dayjs(row.nextExecuteTime).format("YYYY-MM-DD HH:mm") }}
+        </template>
+      </ElTableColumn>
       <ElTableColumn prop="enabled" :label="$t('label.enabled')" sortable>
         <template #default="{ row }">
           <ElBadge

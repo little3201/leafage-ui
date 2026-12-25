@@ -3,15 +3,15 @@ import { Icon } from "@iconify/vue";
 import type { TableInstance, FormInstance, FormRules } from "element-plus";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
-  modifySafetyPatrol,
-  createSafetyPatrol,
-  enableSafetyPatrol,
-  disableSafetyPatrol,
-  removeSafetyPatrol,
-  retrieveSafetyPatrols
+  modifyPatrol,
+  createPatrol,
+  enablePatrol,
+  disablePatrol,
+  removePatrol,
+  retrievePatrols
 } from "@/api/audits/patrols";
 import { actionTypes } from "@/constants";
-import type { SafetyPatrol, Filter, Pagination } from "@/types";
+import type { Patrol, Filter, Pagination } from "@/types";
 import { actionIcon, exportToCSV, hasAction } from "@/utils";
 import { onMounted, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
@@ -22,7 +22,7 @@ const visible = ref<boolean>(false);
 const loading = ref<boolean>(false);
 const saveLoading = ref<boolean>(false);
 const exportLoading = ref<boolean>(false);
-const datas = ref<Array<SafetyPatrol>>([]);
+const datas = ref<Array<Patrol>>([]);
 const total = ref<number>(0);
 
 const tableRef = ref<TableInstance>();
@@ -33,19 +33,19 @@ const pagination = reactive<Pagination>({
 });
 const avatarUrl = "http://cdn.leafage.top/";
 
-const filter = reactive<Filter<SafetyPatrol>>({
+const filter = reactive<Filter<Patrol>>({
   username: { op: "eq", value: undefined }
 });
 
 const formRef = ref<FormInstance>();
-const initialValues: SafetyPatrol = {
+const initialValues: Patrol = {
   id: null,
   username: "",
   fullName: "",
   email: "",
   role: ""
 };
-const form = ref<SafetyPatrol>({ ...initialValues });
+const form = ref<Patrol>({ ...initialValues });
 
 const rules = reactive<FormRules<typeof form>>({
   username: [
@@ -92,7 +92,7 @@ async function load() {
   loading.value = true;
 
   try {
-    const res = await retrieveSafetyPatrols(pagination, filter);
+    const res = await retrievePatrols(pagination, filter);
     datas.value = res.data.content;
     total.value = res.data.page.totalElements;
   } catch {
@@ -107,7 +107,7 @@ async function load() {
  * 弹出框
  * @param row 数据
  */
-function saveRow(row?: SafetyPatrol) {
+function saveRow(row?: Patrol) {
   form.value = row ? { ...row } : { ...initialValues };
 
   visible.value = true;
@@ -117,12 +117,12 @@ function saveRow(row?: SafetyPatrol) {
  * 启用
  * @param row 数据
  */
-async function enableRow(row: SafetyPatrol) {
+async function enableRow(row: Patrol) {
   const id = row.id;
   if (!id) return;
 
   try {
-    const res = await enableSafetyPatrol(id);
+    const res = await enablePatrol(id);
     if (res.data) {
       row.enabled = true;
     }
@@ -136,7 +136,7 @@ async function enableRow(row: SafetyPatrol) {
  * 停用
  * @param row 数据
  */
-async function disableRow(row: SafetyPatrol) {
+async function disableRow(row: Patrol) {
   const id = row.id;
   if (!id) return;
 
@@ -148,7 +148,7 @@ async function disableRow(row: SafetyPatrol) {
     type: "warning"
   }).then(async () => {
     try {
-      const res = await disableSafetyPatrol(id);
+      const res = await disablePatrol(id);
       if (res.data) {
         row.enabled = false;
       }
@@ -170,9 +170,9 @@ async function onSubmit(formEl: FormInstance) {
     try {
       saveLoading.value = true;
       if (form.value.id) {
-        await modifySafetyPatrol(form.value.id, form.value);
+        await modifyPatrol(form.value.id, form.value);
       } else {
-        await createSafetyPatrol(form.value);
+        await createPatrol(form.value);
       }
       visible.value = false;
 
@@ -227,7 +227,7 @@ async function removeRow(id: number, username: string) {
     }
   ).then(async () => {
     try {
-      await removeSafetyPatrol(id);
+      await removePatrol(id);
       await load();
       ElMessage.success(t("message.success", { action: t("action.remove") }));
     } catch {

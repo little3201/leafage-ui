@@ -2,7 +2,7 @@ import type { Privilege, PrivilegeTreeNode } from "@/types";
 import { randomInt } from "../../util";
 
 export const root_dictionaries: Privilege = {
-  id: 1,
+  id: 6,
   superiorId: null,
   path: "dictionaries",
   component: "dictionaries",
@@ -14,9 +14,9 @@ export const root_dictionaries: Privilege = {
 export const nodes_dictionaries: Privilege[] = [
   {
     id: 6,
-    superiorId: 1,
+    superiorId: null,
     path: "dictionaries",
-    component: "system/dictionaries",
+    component: "dictionaries",
     name: "dictionaries",
     actions: [
       "create",
@@ -34,7 +34,7 @@ export const nodes_dictionaries: Privilege[] = [
 
 export const tree_dictionaries: PrivilegeTreeNode[] = [
   {
-    id: 5,
+    id: 6,
     name: "dictionaries",
     meta: {
       path: "dictionaries",
