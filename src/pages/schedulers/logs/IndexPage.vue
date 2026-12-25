@@ -203,7 +203,6 @@
 
 <script setup lang="ts">
 import {
-  fetchSchedulerLog,
   removeSchedulerLog,
   retrieveSchedulerLogs
 } from "@/api/scheduler/logs";
@@ -258,7 +257,7 @@ const columns: QTableColumn<SchedulerLog>[] = [
     align: "center",
     field: "nextExecuteTime"
   },
-  { name: "id", label: "actions", field: "id" }
+  { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
 onMounted(() => {
@@ -301,14 +300,9 @@ function refresh() {
   tableRef.value?.requestServerInteraction();
 }
 
-async function showRow(id: number) {
-  row.value = { ...initialValues };
-  try {
-    const res = await fetchSchedulerLog(id);
-    row.value = res.data;
-  } catch {
-    row.value = { ...initialValues };
-  }
+async function showRow(data: SchedulerLog) {
+  row.value = data ? { ...data } : { ...initialValues };
+
   visible.value = true;
 }
 

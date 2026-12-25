@@ -160,7 +160,7 @@
             round
             color="primary"
             :icon="actionIcon('modify')"
-            @click="saveRow(props.row.id)"
+            @click="saveRow(props.row)"
           />
           <q-btn
             v-if="hasAction($route.name, 'config')"
@@ -192,7 +192,6 @@
 <script setup lang="ts">
 import {
   createArchive,
-  fetchArchive,
   modifyArchive,
   removeArchive,
   retrieveArchives
@@ -242,7 +241,7 @@ const columns: QTableColumn<Archive>[] = [
   },
   { name: "owner", label: "owner", align: "left", field: "owner" },
   { name: "version", label: "version", align: "left", field: "version" },
-  { name: "id", label: "actions", field: "id" }
+  { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
 onMounted(() => {
@@ -285,16 +284,9 @@ function refresh() {
   tableRef.value?.requestServerInteraction();
 }
 
-async function saveRow(id?: number) {
-  form.value = { ...initialValues };
-  if (id) {
-    try {
-      const res = await fetchArchive(id);
-      form.value = res.data;
-    } catch {
-      form.value = { ...initialValues };
-    }
-  }
+function saveRow(row?: Archive) {
+  form.value = row ? { ...row } : { ...initialValues };
+
   visible.value = true;
 }
 

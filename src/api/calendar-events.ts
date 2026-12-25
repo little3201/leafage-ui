@@ -11,15 +11,6 @@ export const retrieveCalendarEvents = (month: number) => {
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchCalendarEvent = (id: number) => {
-  return api.get(`${SERVER_URL.CALENDAR_EVENT}/${id}`);
-};
-
-/**
  * Remove a row
  * @param id Row ID
  * @returns Deletion status

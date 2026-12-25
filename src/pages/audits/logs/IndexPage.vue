@@ -179,11 +179,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  fetchAuditLog,
-  removeAuditLog,
-  retrieveAuditLogs
-} from "@/api/audits/logs";
+import { removeAuditLog, retrieveAuditLogs } from "@/api/audits/logs";
 import type { AuditLog, Filter, Pagination } from "@/types";
 import { actionIcon, exportTable, formatDuration, hasAction } from "@/utils";
 import type { QTable, QTableColumn, QTableProps } from "quasar";
@@ -230,7 +226,7 @@ const columns: QTableColumn<AuditLog>[] = [
   { name: "ip", label: "ip", align: "center", field: "ip" },
   { name: "status", label: "status", align: "center", field: "status" },
   { name: "duration", label: "duration", align: "center", field: "duration" },
-  { name: "id", label: "actions", field: "id" }
+  { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
 onMounted(() => {
@@ -273,13 +269,9 @@ function refresh() {
   tableRef.value?.requestServerInteraction();
 }
 
-async function showRow(id: number) {
-  try {
-    const res = await fetchAuditLog(id);
-    row.value = res.data;
-  } catch {
-    row.value = { ...initialValues };
-  }
+function showRow(data: AuditLog) {
+  row.value = data ? { ...data } : { ...initialValues };
+
   visible.value = true;
 }
 

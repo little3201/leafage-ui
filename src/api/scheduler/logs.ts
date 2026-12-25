@@ -20,15 +20,6 @@ export const retrieveSchedulerLogs = (
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchSchedulerLog = (id: number) => {
-  return api.get(`${SERVER_URL.SCHEDULER_LOG}/${id}`);
-};
-
-/**
  * Remove a row
  * @param id Row ID
  * @returns Deletion status

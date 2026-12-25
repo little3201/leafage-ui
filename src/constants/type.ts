@@ -85,3 +85,12 @@ export const schemeScopeTypes = [
   { label: "All", value: "ALL" },
   { label: "Partial", value: "PARTIAL" }
 ];
+
+export const messageScopeTypes: {
+  [key: string]: "primary" | "positive" | "warning" | "info";
+} = {
+  ALL: "info",
+  USER: "positive",
+  GROUP: "primary",
+  ROLE: "warning"
+};

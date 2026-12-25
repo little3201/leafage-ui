@@ -15,10 +15,10 @@
               >{{ row.name }}</p
             >
             <p
-              ><strong>{{ $t("label.startTime") }}</strong>
+              ><strong>{{ $t("label.lastExecuteTime") }}</strong>
               {{
-                row.startTime
-                  ? date.formatDate(row.startTime, "YYYY-MM-DD HH:mm")
+                row.lastExecuteTime
+                  ? date.formatDate(row.lastExecuteTime, "YYYY-MM-DD HH:mm")
                   : "-"
               }}
             </p>
@@ -40,8 +40,8 @@
 
           <div class="q-gutter-md">
             <p
-              ><strong>{{ $t("label.duration") }}</strong>
-              {{ row.duration ? formatDuration(row.duration) : "-" }}
+              ><strong>{{ $t("label.cronExpression") }}</strong>
+              {{ row.cronExpression }}
             </p>
             <p
               ><strong>{{ $t("label.nextExecuteTime") }}</strong>
@@ -52,8 +52,8 @@
               }}
             </p>
             <p
-              ><strong>{{ $t("label.record") }}</strong>
-              {{ row.record }}
+              ><strong>{{ $t("label.enabled") }}</strong>
+              {{ row.enabled ? $t("label.yes") : $t("label.no") }}
             </p>
           </div>
         </q-card-section>
@@ -148,11 +148,11 @@
           </q-btn>
         </q-td>
       </template>
-      <template v-slot:body-cell-startTime="props">
+      <template v-slot:body-cell-lastExecuteTime="props">
         <q-td :props="props">
           {{
-            props.row.startTime
-              ? date.formatDate(props.row.startTime, "YYYY-MM-DD HH:mm")
+            props.row.lastExecuteTime
+              ? date.formatDate(props.row.lastExecuteTime, "YYYY-MM-DD HH:mm")
               : "-"
           }}
         </q-td>
@@ -169,9 +169,9 @@
           </q-chip>
         </q-td>
       </template>
-      <template v-slot:body-cell-duration="props">
+      <template v-slot:body-cell-cronExpression="props">
         <q-td :props="props">
-          {{ props.row.duration ? formatDuration(props.row.duration) : "-" }}
+          {{ props.row.cronExpression }}
         </q-td>
       </template>
       <template v-slot:body-cell-nextExecuteTime="props">
@@ -183,8 +183,28 @@
           }}
         </q-td>
       </template>
+      <template v-slot:body-cell-enabled="props">
+        <q-td :props="props">
+          <q-badge
+            :color="props.row.enabled ? 'positive' : 'negative'"
+            rounded
+            class="q-mr-xs"
+          />
+          {{ props.row.enabled ? $t("label.yes") : $t("label.no") }}
+        </q-td>
+      </template>
       <template v-slot:body-cell-id="props">
         <q-td :props="props">
+          <q-btn
+            v-if="hasAction($route.name, 'modify')"
+            title="modify"
+            padding="xs"
+            flat
+            round
+            color="primary"
+            :icon="actionIcon('modify')"
+            @click="saveRow(props.row)"
+          />
           <q-btn
             v-if="hasAction($route.name, 'remove')"
             title="remove"
@@ -194,6 +214,27 @@
             color="negative"
             :icon="actionIcon('remove')"
             @click="removeRow(props.row.id, props.row.name)"
+            class="q-mx-sm"
+          />
+          <q-btn
+            v-if="props.row.enabled && hasAction($route.name, 'disable')"
+            title="disable"
+            padding="xs"
+            flat
+            round
+            color="warning"
+            :icon="actionIcon('disable')"
+            @click="disableRow(props.row.id)"
+          />
+          <q-btn
+            v-else-if="hasAction($route.name, 'enable')"
+            title="enable"
+            padding="xs"
+            flat
+            round
+            color="positive"
+            :icon="actionIcon('enable')"
+            @click="enableRow(props.row.id)"
           />
         </q-td>
       </template>
@@ -203,13 +244,14 @@
 
 <script setup lang="ts">
 import {
-  fetchSchedulerLog,
-  removeSchedulerLog,
-  retrieveSchedulerLogs
-} from "@/api/scheduler/logs";
+  enableScheduler,
+  disableScheduler,
+  removeScheduler,
+  retrieveSchedulers
+} from "@/api/scheduler";
 import { scheduleStatus, scheduleStatusIcon } from "@/constants";
-import type { Filter, Pagination, SchedulerLog } from "@/types";
-import { exportTable, formatDuration, actionIcon, hasAction } from "@/utils";
+import type { Filter, Pagination, Scheduler } from "@/types";
+import { exportTable, actionIcon, hasAction } from "@/utils";
 import type { QTable, QTableColumn, QTableProps } from "quasar";
 import { date, Dialog, Notify } from "quasar";
 import { onMounted, reactive, ref } from "vue";
@@ -219,18 +261,19 @@ const { t } = useI18n();
 const visible = ref<boolean>(false);
 
 const tableRef = ref<QTable>();
-const rows = ref<Array<SchedulerLog>>([]);
-const filter = reactive<Filter<SchedulerLog>>({
+const rows = ref<Array<Scheduler>>([]);
+const filter = reactive<Filter<Scheduler>>({
   name: { op: "like", value: undefined }
 });
 
 const loading = ref<boolean>(false);
 
-const initialValues: SchedulerLog = {
+const initialValues: Scheduler = {
   id: null,
-  name: ""
+  name: "",
+  cronExpression: ""
 };
-const row = ref<SchedulerLog>({ ...initialValues });
+const row = ref<Scheduler>({ ...initialValues });
 
 const pagination = ref({
   sortBy: "",
@@ -242,23 +285,29 @@ const pagination = ref({
 
 const selected = ref([]);
 
-const columns: QTableColumn<SchedulerLog>[] = [
+const columns: QTableColumn<Scheduler>[] = [
   { name: "name", label: "name", align: "left", field: "name" },
   {
-    name: "startTime",
-    label: "startTime",
+    name: "lastExecuteTime",
+    label: "lastExecuteTime",
     align: "center",
-    field: "startTime"
+    field: "lastExecuteTime"
   },
   { name: "status", label: "status", align: "center", field: "status" },
-  { name: "duration", label: "duration", align: "center", field: "duration" },
+  {
+    name: "cronExpression",
+    label: "cronExpression",
+    align: "center",
+    field: "cronExpression"
+  },
   {
     name: "nextExecuteTime",
     label: "nextExecuteTime",
     align: "center",
     field: "nextExecuteTime"
   },
-  { name: "id", label: "actions", field: "id" }
+  { name: "enabled", label: "enabled", align: "center", field: "enabled" },
+  { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
 onMounted(() => {
@@ -281,7 +330,7 @@ async function onRequest(
   }
 
   try {
-    const res = await retrieveSchedulerLogs(params, filter);
+    const res = await retrieveSchedulers(params, filter);
     pagination.value.page = page;
     pagination.value.rowsPerPage = rowsPerPage;
     pagination.value.sortBy = sortBy;
@@ -301,15 +350,48 @@ function refresh() {
   tableRef.value?.requestServerInteraction();
 }
 
-async function showRow(id: number) {
-  row.value = { ...initialValues };
-  try {
-    const res = await fetchSchedulerLog(id);
-    row.value = res.data;
-  } catch {
-    row.value = { ...initialValues };
-  }
+async function saveRow(data: Scheduler) {
+  row.value = data ? { ...data } : { ...initialValues };
+
   visible.value = true;
+}
+
+async function showRow(data: Scheduler) {
+  row.value = data ? { ...data } : { ...initialValues };
+
+  visible.value = true;
+}
+
+async function enableRow(id: number) {
+  try {
+    await enableScheduler(id);
+    refresh();
+    Notify.create({
+      message: t("message.success", { action: t("action.enable") }),
+      type: "positive"
+    });
+  } catch {
+    Notify.create({
+      message: t("message.error", { action: t("action.enable") }),
+      type: "negative"
+    });
+  }
+}
+
+async function disableRow(id: number) {
+  try {
+    await disableScheduler(id);
+    refresh();
+    Notify.create({
+      message: t("message.success", { action: t("action.disable") }),
+      type: "positive"
+    });
+  } catch {
+    Notify.create({
+      message: t("message.error", { action: t("action.disable") }),
+      type: "negative"
+    });
+  }
 }
 
 function removeRow(id: number, name: string) {
@@ -337,7 +419,7 @@ function removeRow(id: number, name: string) {
     }
 
     try {
-      await removeSchedulerLog(id);
+      await removeScheduler(id);
       refresh();
       Notify.create({
         message: t("message.success", { action: t("action.remove") }),

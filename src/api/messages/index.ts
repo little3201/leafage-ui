@@ -20,15 +20,6 @@ export const retrieveMessages = (
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchMessage = (id: number) => {
-  return api.get(`${SERVER_URL.MESSAGE}/${id}`);
-};
-
-/**
  * Create a new row
  * @param row Row data
  * @returns Created row

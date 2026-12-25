@@ -20,15 +20,6 @@ export const retrieveAuditLogs = (
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchAuditLog = (id: number) => {
-  return api.get(`${SERVER_URL.AUDIT_LOG}/${id}`);
-};
-
-/**
  * Remove a row
  * @param id Row ID
  * @returns Deletion status

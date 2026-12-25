@@ -20,15 +20,6 @@ export const retrieveArchives = (
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchArchive = (id: number) => {
-  return api.get(`${SERVER_URL.ARCHIVE}/${id}`);
-};
-
-/**
  * Create a new row
  * @param row Row data
  * @returns Created row
@@ -48,9 +39,9 @@ export const modifyArchive = (id: number, row: Archive) => {
 };
 
 /**
- * Enable or Disable an existing row
+ * Enable an existing row
  * @param id Row ID
- * @returns Enable or Disable result
+ * @returns Enable result
  */
 export const enableArchive = (id: number) => {
   return api.patch(`${SERVER_URL.ARCHIVE}/${id}`);

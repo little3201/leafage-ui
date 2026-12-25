@@ -11,54 +11,54 @@
         <q-card-section>
           <div class="row q-gutter-md">
             <p
-              ><strong>{{ $t("label.module") }}</strong
-              >{{ row.module }}</p
+              ><strong>{{ $t("label.title") }}</strong
+              >{{ form.title }}</p
             >
             <p
-              ><strong>{{ $t("label.actions") }}</strong
-              >{{ row.action }}</p
+              ><strong>{{ $t("label.scope") }}</strong
+              >{{ form.scope }}</p
             >
             <p>
               <strong>{{ $t("label.status") }}</strong>
               <q-chip
                 size="sm"
-                :color="row.status === 'SUCCEED' ? 'positive' : 'negative'"
+                :color="form.status === 'SUCCEED' ? 'positive' : 'negative'"
                 text-color="white"
               >
-                {{ row.status }}
+                {{ form.status }}
               </q-chip>
             </p>
           </div>
 
           <div class="q-gutter-md">
             <p
-              ><strong>{{ $t("label.params") }}</strong>
-              {{ row.params }}
+              ><strong>{{ $t("label.type") }}</strong>
+              {{ form.type }}
             </p>
             <p
-              ><strong>{{ $t("label.response") }}</strong>
-              {{ row.response }}
+              ><strong>{{ $t("label.targets") }}</strong>
+              {{ form.targets }}
             </p>
             <p
               ><strong>{{ $t("label.status") }}</strong>
-              {{ row.status }}
+              {{ form.status }}
             </p>
           </div>
 
           <div class="row q-gutter-md">
             <p
-              ><strong>{{ $t("label.duration") }}</strong>
-              {{ row.duration ? formatDuration(row.duration) : "" }}
+              ><strong>{{ $t("label.body") }}</strong>
+              {{ form.body }}
             </p>
             <p
-              ><strong>{{ $t("label.operatedBy") }}</strong>
-              {{ row.operatedBy }}
+              ><strong>{{ $t("label.sender") }}</strong>
+              {{ form.sender }}
             </p>
           </div>
           <div class="row q-gutter-md">
             <p
-              ><strong>{{ $t("label.operatedAt") }}</strong>
-              {{ row.operatedAt }}
+              ><strong>{{ $t("label.publishedAt") }}</strong>
+              {{ form.publishedAt }}
             </p>
           </div>
         </q-card-section>
@@ -84,7 +84,7 @@
           dense
           debounce="300"
           filled
-          v-model="filter.module!.value"
+          v-model="filter.title!.value"
           clearable
           style="max-width: 200px"
           placeholder="Search"
@@ -142,57 +142,109 @@
         </q-tr>
       </template>
 
-      <template v-slot:body-cell-module="props">
+      <template v-slot:body-cell-title="props">
         <q-td :props="props">
           <q-btn
-            :title="props.row.module"
+            :title="props.row.title"
             flat
             no-caps
             padding="none"
             color="primary"
-            @click="showRow(props.row.id)"
+            @click="showRow(props.row)"
           >
-            {{ props.row.module }}
+            {{ props.row.title }}
           </q-btn>
         </q-td>
       </template>
-      <template v-slot:body-cell-actions="props">
+      <template v-slot:body-cell-type="props">
+        <q-td :props="props">
+          <q-chip square size="sm" color="primary" text-color="white">
+            {{ props.row.type }}
+          </q-chip>
+        </q-td>
+      </template>
+      <template v-slot:body-cell-scope="props">
         <q-td :props="props">
           <q-badge
-            :color="actionTypes[props.row.action]"
+            :color="messageScopeTypes[props.row.scope]"
             rounded
-            class="q-mr-sm"
+            class="q-mr-xs"
           />
-          {{ props.row.action }}
+          {{ props.row.scope }}
+        </q-td>
+      </template>
+      <template v-slot:body-cell-targets="props">
+        <q-td :props="props">
+          <q-chip
+            outline
+            v-for="(item, index) in visibleArray<MessageTarget>(
+              props.row.targets,
+              3
+            )"
+            :key="index"
+            :label="item.name"
+            :color="messageScopeTypes[props.row.scope]"
+            text-color="white"
+            class="q-mr-sm"
+            size="sm"
+          />
+          <template v-if="props.row.targets && props.row.targets.length > 3">
+            <q-chip
+              outline
+              color="primary"
+              text-color="white"
+              class="q-mr-sm"
+              size="sm"
+            >
+              + {{ props.row.targets.length - 3 }}
+              <q-tooltip>
+                <q-chip
+                  outline
+                  v-for="(item, index) in props.row.targets.slice(3)"
+                  :key="index"
+                  :label="item.name"
+                  :color="messageScopeTypes[props.row.scope]"
+                  text-color="white"
+                  class="q-mr-sm"
+                  size="sm"
+                />
+              </q-tooltip>
+            </q-chip>
+          </template>
         </q-td>
       </template>
       <template v-slot:body-cell-status="props">
         <q-td :props="props">
           <q-chip
             size="sm"
-            :color="props.row.status === 'SUCCEED' ? 'positive' : 'negative'"
+            :color="messageStatus[props.row.status]"
             text-color="white"
           >
             {{ props.row.status }}
           </q-chip>
         </q-td>
       </template>
-      <template v-slot:body-cell-duration="props">
-        <q-td :props="props">
-          {{ props.row.duration ? formatDuration(props.row.duration) : "" }}
-        </q-td>
-      </template>
-      <template v-slot:body-cell-operatedAt="props">
+      <template v-slot:body-cell-publishedAt="props">
         <q-td :props="props">
           {{
-            props.row.operatedAt
-              ? date.formatDate(props.row.operatedAt, "YYYY-MM-DD HH:mm")
+            props.row.publishedAt
+              ? date.formatDate(props.row.publishedAt, "YYYY-MM-DD HH:mm")
               : "-"
           }}
         </q-td>
       </template>
       <template v-slot:body-cell-id="props">
         <q-td :props="props">
+          <q-btn
+            v-if="hasAction($route.name, 'modify')"
+            title="modify"
+            padding="xs"
+            flat
+            round
+            color="primary"
+            :icon="actionIcon('modify')"
+            @click="saveRow(props.row)"
+          />
           <q-btn
             v-if="hasAction($route.name, 'remove')"
             title="remove"
@@ -201,7 +253,7 @@
             round
             color="negative"
             :icon="actionIcon('remove')"
-            @click="removeRow(props.row.id, props.row.module)"
+            @click="removeRow(props.row.id, props.row.title)"
           />
         </q-td>
       </template>
@@ -210,14 +262,10 @@
 </template>
 
 <script setup lang="ts">
-import {
-  fetchOperationLog,
-  removeOperationLog,
-  retrieveOperationLogs
-} from "@/api/logs/operation-logs";
-import { actionTypes } from "@/constants";
-import type { Filter, OperationLog, Pagination } from "@/types";
-import { exportTable, formatDuration, actionIcon, hasAction } from "@/utils";
+import { removeMessage, retrieveMessages } from "@/api/messages";
+import type { Filter, Message, MessageTarget, Pagination } from "@/types";
+import { messageStatus, messageScopeTypes } from "@/constants";
+import { exportTable, actionIcon, hasAction, visibleArray } from "@/utils";
 import type { QTable, QTableColumn, QTableProps } from "quasar";
 import { Dialog, Notify, date } from "quasar";
 import { onMounted, reactive, ref } from "vue";
@@ -227,21 +275,20 @@ const { t } = useI18n();
 const visible = ref<boolean>(false);
 
 const tableRef = ref<QTable>();
-const rows = ref<Array<OperationLog>>([]);
-const filter = reactive<Filter<OperationLog>>({
-  module: { op: "eq", value: undefined },
-  action: { op: "eq", value: undefined }
+const rows = ref<Array<Message>>([]);
+const filter = reactive<Filter<Message>>({
+  title: { op: "eq", value: undefined }
 });
 const loading = ref<boolean>(false);
 
-const initialValues: OperationLog = {
+const initialValues: Message = {
   id: null,
-  module: "",
-  targetId: null,
-  action: "",
-  params: ""
+  title: "",
+  scope: "ALL",
+  type: null,
+  targets: []
 };
-const row = ref<OperationLog>({ ...initialValues });
+const form = ref<Message>({ ...initialValues });
 
 const pagination = ref({
   sortBy: "",
@@ -253,25 +300,19 @@ const pagination = ref({
 
 const selected = ref([]);
 
-const columns: QTableColumn<OperationLog>[] = [
-  { name: "module", label: "module", align: "left", field: "module" },
-  { name: "actions", label: "actions", align: "left", field: "action" },
-  { name: "params", label: "params", align: "left", field: "params" },
+const columns: QTableColumn<Message>[] = [
+  { name: "title", label: "title", align: "left", field: "title" },
+  { name: "type", label: "type", align: "left", field: "type" },
+  { name: "scope", label: "scope", align: "left", field: "scope" },
+  { name: "targets", label: "targets", align: "left", field: "targets" },
   { name: "status", label: "status", align: "center", field: "status" },
-  { name: "duration", label: "duration", align: "center", field: "duration" },
   {
-    name: "operatedBy",
-    label: "operatedBy",
+    name: "publishedAt",
+    label: "publishedAt",
     align: "center",
-    field: "operatedBy"
+    field: "publishedAt"
   },
-  {
-    name: "operatedAt",
-    label: "operatedAt",
-    align: "center",
-    field: "operatedAt"
-  },
-  { name: "id", label: "actions", field: "id" }
+  { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
 onMounted(() => {
@@ -294,7 +335,7 @@ async function onRequest(
   }
 
   try {
-    const res = await retrieveOperationLogs(params, filter);
+    const res = await retrieveMessages(params, filter);
     pagination.value.page = page;
     pagination.value.rowsPerPage = rowsPerPage;
     pagination.value.sortBy = sortBy;
@@ -314,22 +355,24 @@ function refresh() {
   tableRef.value?.requestServerInteraction();
 }
 
-async function showRow(id: number) {
-  try {
-    const res = await fetchOperationLog(id);
-    row.value = res.data;
-  } catch {
-    row.value = { ...initialValues };
-  }
+async function showRow(row: Message) {
+  form.value = { ...row };
+
   visible.value = true;
 }
 
-function removeRow(id: number, module: string) {
+function saveRow(row: Message) {
+  form.value = row ? { ...row } : { ...initialValues };
+
+  visible.value = true;
+}
+
+function removeRow(id: number, title: string) {
   Dialog.create({
     title: t("action.remove"),
     message: t("tips.removeWarning", {
-      module: t("page.operationLogs"),
-      data: module
+      title: t("page.messages"),
+      data: title
     }),
     html: true,
     cancel: {
@@ -349,7 +392,7 @@ function removeRow(id: number, module: string) {
     }
 
     try {
-      await removeOperationLog(id);
+      await removeMessage(id);
       refresh();
       Notify.create({
         message: t("message.success", { action: t("action.remove") }),

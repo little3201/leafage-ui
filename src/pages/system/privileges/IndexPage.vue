@@ -181,7 +181,7 @@
             />
           </q-td>
           <q-td v-for="col in props.cols" :key="col.name">
-            <div v-if="col.name === 'id'" class="text-right">
+            <div v-if="col.name === 'id'" class="text-center">
               <q-btn
                 v-if="hasAction($route.name, 'modify')"
                 title="modify"
@@ -190,7 +190,27 @@
                 round
                 color="primary"
                 :icon="actionIcon('modify')"
-                @click="saveRow(col.value)"
+                @click="saveRow(props.row)"
+              />
+              <q-btn
+                v-if="props.row.enabled && hasAction($route.name, 'disable')"
+                title="disable"
+                padding="xs"
+                flat
+                round
+                color="warning"
+                :icon="actionIcon('disable')"
+                @click="disableRow(props.row.id)"
+              />
+              <q-btn
+                v-else-if="hasAction($route.name, 'enable')"
+                title="enable"
+                padding="xs"
+                flat
+                round
+                color="positive"
+                :icon="actionIcon('enable')"
+                @click="enableRow(props.row.id)"
               />
             </div>
             <div v-else-if="col.name === 'name'">
@@ -294,11 +314,10 @@
 import { retrieveDictionarySubset } from "@/api/dictionaries";
 import {
   enablePrivilege,
-  fetchPrivilege,
+  disablePrivilege,
   importPrivileges,
   modifyPrivilege,
-  retrievePrivileges,
-  retrievePrivilegeSubset
+  retrievePrivileges
 } from "@/api/system/privileges";
 import { actionTypes, pageIcons } from "@/constants";
 import { useUserStore } from "@/stores/user";
@@ -347,7 +366,7 @@ const columns: QTableColumn<Privilege>[] = [
   { name: "path", label: "path", align: "left", field: "path", sortable: true },
   { name: "actions", label: "actions", align: "left", field: "actions" },
   { name: "enabled", label: "enabled", align: "center", field: "enabled" },
-  { name: "id", label: "actions", field: "id" }
+  { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
 const subset = ref<Array<Privilege>>();
@@ -415,22 +434,25 @@ async function enableRow(id: number) {
   }
 }
 
-async function saveRow(id: number) {
-  form.value = { ...initialValues };
-  // You can populate the form with existing user data based on the id
-  if (id) {
-    try {
-      const [res, subRes] = await Promise.all([
-        fetchPrivilege(id),
-        retrievePrivilegeSubset(id)
-      ]);
-      form.value = res.data;
-      subset.value = subRes.data;
-    } catch {
-      form.value = { ...initialValues };
-      subset.value = [];
-    }
+async function disableRow(id: number) {
+  try {
+    await disablePrivilege(id);
+    refresh();
+    Notify.create({
+      message: t("message.success", { action: t("action.disable") }),
+      type: "positive"
+    });
+  } catch {
+    Notify.create({
+      message: t("message.error", { action: t("action.disable") }),
+      type: "negative"
+    });
   }
+}
+
+function saveRow(row?: Privilege) {
+  form.value = row ? { ...row } : { ...initialValues };
+
   visible.value = true;
 }
 

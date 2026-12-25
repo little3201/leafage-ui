@@ -195,7 +195,6 @@
             color="primary"
             :icon="actionIcon('modify')"
             @click="saveRow(props.row)"
-            class="q-mx-sm"
           />
           <q-btn
             v-if="
@@ -210,6 +209,7 @@
             color="negative"
             :icon="actionIcon('remove')"
             @click="removeRow(props.row.id, props.row.fullName)"
+            class="q-mx-sm"
           />
           <q-btn
             title="more"
@@ -219,14 +219,13 @@
             dropdown-icon="none"
             color="primary"
             :icon="actionIcon('more')"
-            class="q-mx-sm"
           >
             <q-menu anchor="bottom right" self="top right">
               <q-list dense>
                 <q-item
                   clickable
                   v-close-popup
-                  v-if="props.row.enable && hasAction($route.name, 'disable')"
+                  v-if="props.row.enabled && hasAction($route.name, 'disable')"
                 >
                   <q-item-section>
                     <q-btn
@@ -234,7 +233,7 @@
                       padding="xs"
                       flat
                       round
-                      color="positive"
+                      color="warning"
                       :icon="actionIcon('disable')"
                       @click="disableRow(props.row.id)"
                     />
@@ -372,7 +371,7 @@ const columns: QTableColumn<User>[] = [
     sortable: true
   },
   { name: "enabled", label: "enabled", align: "center", field: "enabled" },
-  { name: "id", label: "actions", field: "id" }
+  { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
 onMounted(() => {
@@ -456,7 +455,7 @@ function onExport() {
   exportTable(exportColumns, rows.value);
 }
 
-async function saveRow(row?: User) {
+function saveRow(row?: User) {
   form.value = row ? { ...row } : { ...initialValues };
 
   visible.value = true;

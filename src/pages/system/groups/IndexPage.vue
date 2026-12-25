@@ -251,7 +251,7 @@
                 round
                 color="primary"
                 :icon="actionIcon('modify')"
-                @click="saveRow(props.row.id)"
+                @click="saveRow(props.row)"
               />
               <q-btn
                 v-if="hasAction($route.name, 'remove')"
@@ -262,6 +262,7 @@
                 color="negative"
                 :icon="actionIcon('remove')"
                 @click="removeRow(props.row.id, props.row.name)"
+                class="q-mx-sm"
               />
               <q-btn
                 title="more"
@@ -271,7 +272,6 @@
                 dropdown-icon="none"
                 color="primary"
                 :icon="actionIcon('more')"
-                class="q-mx-sm"
               >
                 <q-menu anchor="bottom right" self="top right">
                   <q-list dense>
@@ -369,7 +369,6 @@ import {
   authorize,
   createGroup,
   enableGroup,
-  fetchGroup,
   importGroups,
   modifyGroup,
   removeGroup,
@@ -434,7 +433,7 @@ const authorities = ref<Array<PrivilegeActions>>([]);
 const columns: QTableColumn<Group>[] = [
   { name: "name", label: "name", align: "left", field: "name", sortable: true },
   { name: "members", label: "members", align: "center", field: "members" },
-  { name: "id", label: "actions", field: "id" }
+  { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
 onMounted(async () => {
@@ -518,17 +517,9 @@ async function enableRow(id: number) {
   }
 }
 
-async function saveRow(id?: number) {
-  form.value = { ...initialValues };
-  // You can populate the form with existing user data based on the id
-  if (id) {
-    try {
-      const res = await fetchGroup(id);
-      form.value = res.data;
-    } catch {
-      form.value = { ...initialValues };
-    }
-  }
+function saveRow(row?: Group) {
+  form.value = row ? { ...row } : { ...initialValues };
+
   visible.value = true;
 }
 

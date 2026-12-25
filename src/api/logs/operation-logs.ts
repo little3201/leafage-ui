@@ -20,15 +20,6 @@ export const retrieveOperationLogs = (
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchOperationLog = (id: number) => {
-  return api.get(`${SERVER_URL.OPERATION_LOG}/${id}`);
-};
-
-/**
  * Remove a row
  * @param id Row ID
  * @returns Deletion status

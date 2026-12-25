@@ -52,15 +52,6 @@ export const retrieveGroupPrivileges = (id: number) => {
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchGroup = (id: number) => {
-  return api.get(`${SERVER_URL.GROUP}/${id}`);
-};
-
-/**
  * Create a new row
  * @param row Row data
  * @returns Created row
@@ -80,9 +71,9 @@ export const modifyGroup = (id: number, row: Group) => {
 };
 
 /**
- * Enable or Disable an existing row
+ * Enable an existing row
  * @param id Row ID
- * @returns Enable or Disable result
+ * @returns Enable result
  */
 export const enableGroup = (id: number) => {
   return api.patch(`${SERVER_URL.GROUP}/${id}`);

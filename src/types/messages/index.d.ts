@@ -1,13 +1,18 @@
 import type { AudtiMetadata } from "../global";
-import type { User } from "./user";
+import type { User } from "../system/user";
 
 export interface Message extends AudtiMetadata {
   title: string;
   body?: string;
-  sender?: string;
   scope: string;
   type: string | null;
-  receiver: User[] | null;
+  sender?: string;
+  targets: MessageTarget[] | number[];
   status?: string;
-  publishedAt?: Date;
+  publishedAt?: Date | null;
+}
+
+export interface MessageTarget {
+  id: number;
+  name: string;
 }

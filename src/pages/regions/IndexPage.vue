@@ -173,7 +173,7 @@
                 <q-checkbox dense color="primary" v-model="props.selected" />
               </q-td>
               <q-td v-for="col in props.cols" :key="col.name">
-                <div v-if="col.name === 'id'" class="text-right">
+                <div v-if="col.name === 'id'" class="text-center">
                   <q-btn
                     v-if="hasAction($route.name, 'modify')"
                     title="modify"
@@ -182,7 +182,7 @@
                     round
                     color="primary"
                     :icon="actionIcon('modify')"
-                    @click="saveRow(props.row.id)"
+                    @click="saveRow(props.row)"
                   />
                   <q-btn
                     v-if="hasAction($route.name, 'remove')"
@@ -193,7 +193,29 @@
                     color="negative"
                     :icon="actionIcon('remove')"
                     @click="removeRow(props.row.id, props.row.name)"
-                    class="q-mt-none q-ml-sm"
+                    class="q-mx-sm"
+                  />
+                  <q-btn
+                    v-if="
+                      props.row.enabled && hasAction($route.name, 'disable')
+                    "
+                    title="disable"
+                    padding="xs"
+                    flat
+                    round
+                    color="warning"
+                    :icon="actionIcon('disable')"
+                    @click="disableRow(props.row.id)"
+                  />
+                  <q-btn
+                    v-else-if="hasAction($route.name, 'enable')"
+                    title="enable"
+                    padding="xs"
+                    flat
+                    round
+                    color="positive"
+                    :icon="actionIcon('enable')"
+                    @click="enableRow(props.row.id)"
                   />
                 </div>
                 <div v-else-if="col.name === 'enabled'" class="text-center">
@@ -245,7 +267,7 @@
 import {
   createRegion,
   enableRegion,
-  fetchRegion,
+  disableRegion,
   importRegions,
   modifyRegion,
   removeRegion,
@@ -311,7 +333,7 @@ const columns: QTableColumn<Region>[] = [
     sortable: true
   },
   { name: "enabled", label: "enabled", align: "center", field: "enabled" },
-  { name: "id", label: "actions", field: "id" }
+  { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
 onMounted(async () => {
@@ -420,17 +442,25 @@ async function enableRow(id: number) {
   }
 }
 
-async function saveRow(id?: number) {
-  form.value = { ...initialValues };
-  // You can populate the form with existing user data based on the id
+async function disableRow(id: number) {
   try {
-    if (id) {
-      const res = await fetchRegion(id);
-      form.value = res.data;
-    }
+    await disableRegion(id);
+    refresh();
+    Notify.create({
+      message: t("message.success", { action: t("action.disable") }),
+      type: "positive"
+    });
   } catch {
-    form.value = { ...initialValues };
+    Notify.create({
+      message: t("message.error", { action: t("action.disable") }),
+      type: "negative"
+    });
   }
+}
+
+function saveRow(row?: Region) {
+  form.value = row ? { ...row } : { ...initialValues };
+
   visible.value = true;
 }
 

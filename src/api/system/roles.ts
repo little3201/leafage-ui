@@ -52,15 +52,6 @@ export const retrieveRolePrivileges = (id: number) => {
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchRole = (id: number) => {
-  return api.get(`${SERVER_URL.ROLE}/${id}`);
-};
-
-/**
  * Create a new row
  * @param row Row data
  * @returns Created row
@@ -80,12 +71,21 @@ export const modifyRole = (id: number, row: Role) => {
 };
 
 /**
- * Enable or Disable an existing row
+ * Enable an existing row
  * @param id Row ID
- * @returns Enable or Disable result
+ * @returns Enable result
  */
 export const enableRole = (id: number) => {
-  return api.patch(`${SERVER_URL.ROLE}/${id}`);
+  return api.patch(`${SERVER_URL.ROLE}/${id}/enable`);
+};
+
+/**
+ * Disable an existing row
+ * @param id Row ID
+ * @returns Disable result
+ */
+export const disableRole = (id: number) => {
+  return api.patch(`${SERVER_URL.ROLE}/${id}/disable`);
 };
 
 /**

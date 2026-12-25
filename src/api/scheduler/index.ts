@@ -20,15 +20,6 @@ export const retrieveSchedulers = (
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchScheduler = (id: number) => {
-  return api.get(`${SERVER_URL.SCHEDULER}/${id}`);
-};
-
-/**
  * Create a new row
  * @param row Row data
  * @returns Created row

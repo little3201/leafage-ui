@@ -218,11 +218,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  fetchAccessLog,
-  removeAccessLog,
-  retrieveAccessLogs
-} from "@/api/logs/access-logs";
+import { removeAccessLog, retrieveAccessLogs } from "@/api/logs/access-logs";
 import { methodTypes } from "@/constants";
 import type { AccessLog, Filter, Pagination } from "@/types";
 import { exportTable, formatDuration, actionIcon, hasAction } from "@/utils";
@@ -274,7 +270,7 @@ const columns: QTableColumn<AccessLog>[] = [
   },
   { name: "duration", label: "duration", align: "center", field: "duration" },
   { name: "response", label: "response", align: "center", field: "response" },
-  { name: "id", label: "actions", field: "id" }
+  { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
 onMounted(() => {
@@ -317,13 +313,9 @@ function refresh() {
   tableRef.value?.requestServerInteraction();
 }
 
-async function showRow(id: number) {
-  try {
-    const res = await fetchAccessLog(id);
-    row.value = res.data;
-  } catch {
-    row.value = { ...initialValues };
-  }
+function showRow(data: AccessLog) {
+  row.value = data ? { ...data } : { ...initialValues };
+
   visible.value = true;
 }
 

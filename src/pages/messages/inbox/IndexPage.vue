@@ -1,247 +1,143 @@
 <template>
   <q-page padding>
-    <q-dialog v-model="visible" persistent>
-      <q-card>
-        <q-card-section class="flex items-center q-pb-none">
-          <div class="text-h6">{{ $t("page.operationLogs") }}</div>
-          <q-space />
-          <q-btn :icon="actionIcon('cancel')" flat round dense v-close-popup />
-        </q-card-section>
+    <div class="row q-gutter-md">
+      <div class="col-3">
+        <q-card flat>
+          <q-card-section>
+            <q-input
+              dense
+              debounce="300"
+              filled
+              v-model="search"
+              clearable
+              placeholder="Search"
+            >
+              <template v-slot:prepend>
+                <q-icon :name="actionIcon('search')" />
+              </template>
+            </q-input>
 
-        <q-card-section>
-          <div class="row q-gutter-md">
-            <p
-              ><strong>{{ $t("label.module") }}</strong
-              >{{ row.module }}</p
-            >
-            <p
-              ><strong>{{ $t("label.actions") }}</strong
-              >{{ row.action }}</p
-            >
-            <p>
-              <strong>{{ $t("label.status") }}</strong>
-              <q-chip
-                size="sm"
-                :color="row.status === 'SUCCEED' ? 'positive' : 'negative'"
-                text-color="white"
+            <div class="q-mt-md flex justify-between">
+              <q-btn-group flat>
+                <q-btn size="sm" color="primary" :label="$t('label.all')" />
+                <q-btn size="sm" color="grey" :label="$t('label.unread')" />
+              </q-btn-group>
+
+              <q-btn flat size="sm">
+                {{ $t("action.readAll") }}
+              </q-btn>
+            </div>
+          </q-card-section>
+          <q-separator inset />
+          <q-card-section>
+            <q-list separator>
+              <q-item
+                clickable
+                v-ripple
+                v-for="(row, index) in filteredRows"
+                :key="index"
+                @click="readRow(row)"
               >
-                {{ row.status }}
+                <q-item-section>
+                  <q-item-label>
+                    {{ row.message.title }}
+                    <q-chip size="xs" square color="primary" text-color="white">
+                      {{ row.message.type }}
+                    </q-chip>
+                  </q-item-label>
+                  <q-item-label caption lines="2">
+                    {{ row.message.body }}
+                  </q-item-label>
+                  <q-item-label caption>
+                    {{
+                      row.message.publishedAt
+                        ? date.formatDate(
+                            row.message.publishedAt,
+                            "YYYY-MM-DD HH:mm:ss"
+                          )
+                        : "-"
+                    }}
+                  </q-item-label>
+                </q-item-section>
+              </q-item>
+            </q-list>
+          </q-card-section>
+        </q-card>
+      </div>
+
+      <div class="col">
+        <q-card flat>
+          <q-card-section v-if="row">
+            {{ row.title }}
+            <q-chip size="xs" square color="primary" text-color="white">
+              {{ row.type }}
+            </q-chip>
+            <div>
+              <q-chip class="q-mx-4" size="sm">
+                {{ $t("label.sender") }}：{{ row.sender }}
               </q-chip>
-            </p>
-          </div>
-
-          <div class="q-gutter-md">
-            <p
-              ><strong>{{ $t("label.params") }}</strong>
-              {{ row.params }}
-            </p>
-            <p
-              ><strong>{{ $t("label.response") }}</strong>
-              {{ row.response }}
-            </p>
-            <p
-              ><strong>{{ $t("label.status") }}</strong>
-              {{ row.status }}
-            </p>
-          </div>
-
-          <div class="row q-gutter-md">
-            <p
-              ><strong>{{ $t("label.duration") }}</strong>
-              {{ row.duration ? formatDuration(row.duration) : "" }}
-            </p>
-            <p
-              ><strong>{{ $t("label.operatedBy") }}</strong>
-              {{ row.operatedBy }}
-            </p>
-          </div>
-          <div class="row q-gutter-md">
-            <p
-              ><strong>{{ $t("label.operatedAt") }}</strong>
-              {{ row.operatedAt }}
-            </p>
-          </div>
-        </q-card-section>
-      </q-card>
-    </q-dialog>
-
-    <q-table
-      ref="tableRef"
-      flat
-      selection="multiple"
-      v-model:selected="selected"
-      :rows="rows"
-      :columns="columns"
-      row-key="id"
-      v-model:pagination="pagination"
-      :loading="loading"
-      binary-state-sort
-      @request="onRequest"
-      class="full-width"
-    >
-      <template v-slot:top-left>
-        <q-input
-          dense
-          debounce="300"
-          filled
-          v-model="filter.module!.value"
-          clearable
-          style="max-width: 200px"
-          placeholder="Search"
-        >
-          <template v-slot:prepend>
-            <q-icon :name="actionIcon('search')" />
-          </template>
-        </q-input>
-        <q-btn
-          title="refresh"
-          round
-          padding="xs"
-          flat
-          color="primary"
-          class="q-ml-sm"
-          :disable="loading"
-          :icon="actionIcon('refresh')"
-          @click="refresh"
-        />
-      </template>
-      <template v-slot:top-right>
-        <q-btn
-          v-if="hasAction($route.name, 'clear')"
-          title="clear"
-          round
-          padding="xs"
-          flat
-          color="negative"
-          class="q-mx-sm"
-          :icon="actionIcon('clear')"
-        />
-        <q-btn
-          v-if="hasAction($route.name, 'export')"
-          title="export"
-          round
-          padding="xs"
-          flat
-          color="primary"
-          :icon="actionIcon('export')"
-          @click="exportTable(columns, rows)"
-        />
-      </template>
-
-      <template v-slot:header="props">
-        <q-tr :props="props">
-          <q-th auto-width>
-            <q-checkbox dense color="primary" v-model="props.selected" />
-          </q-th>
-          <q-th v-for="col in props.cols" :key="col.name" :props="props">
-            <span v-if="col.label === 'body'">{{
-              $t("label.request.body")
-            }}</span>
-            <span v-else>{{ $t(`label.${col.label}`) }}</span>
-          </q-th>
-        </q-tr>
-      </template>
-
-      <template v-slot:body-cell-module="props">
-        <q-td :props="props">
-          <q-btn
-            :title="props.row.module"
-            flat
-            no-caps
-            padding="none"
-            color="primary"
-            @click="showRow(props.row.id)"
-          >
-            {{ props.row.module }}
-          </q-btn>
-        </q-td>
-      </template>
-      <template v-slot:body-cell-actions="props">
-        <q-td :props="props">
-          <q-badge
-            :color="actionTypes[props.row.action]"
-            rounded
-            class="q-mr-sm"
-          />
-          {{ props.row.action }}
-        </q-td>
-      </template>
-      <template v-slot:body-cell-status="props">
-        <q-td :props="props">
-          <q-chip
-            size="sm"
-            :color="props.row.status === 'SUCCEED' ? 'positive' : 'negative'"
-            text-color="white"
-          >
-            {{ props.row.status }}
-          </q-chip>
-        </q-td>
-      </template>
-      <template v-slot:body-cell-duration="props">
-        <q-td :props="props">
-          {{ props.row.duration ? formatDuration(props.row.duration) : "" }}
-        </q-td>
-      </template>
-      <template v-slot:body-cell-operatedAt="props">
-        <q-td :props="props">
-          {{
-            props.row.operatedAt
-              ? date.formatDate(props.row.operatedAt, "YYYY-MM-DD HH:mm")
-              : "-"
-          }}
-        </q-td>
-      </template>
-      <template v-slot:body-cell-id="props">
-        <q-td :props="props">
-          <q-btn
-            v-if="hasAction($route.name, 'remove')"
-            title="remove"
-            padding="xs"
-            flat
-            round
-            color="negative"
-            :icon="actionIcon('remove')"
-            @click="removeRow(props.row.id, props.row.module)"
-          />
-        </q-td>
-      </template>
-    </q-table>
+              <q-chip type="success" size="sm">
+                {{ $t("label.publishedAt") }}：{{
+                  row.publishedAt
+                    ? date.formatDate(row.publishedAt, "YYYY-MM-DD HH:mm:ss")
+                    : ""
+                }}
+              </q-chip>
+            </div>
+          </q-card-section>
+          <q-separator inset />
+          <q-card-section>
+            {{ row.body }}
+          </q-card-section>
+        </q-card>
+      </div>
+    </div>
   </q-page>
 </template>
 
 <script setup lang="ts">
 import {
-  fetchOperationLog,
-  removeOperationLog,
-  retrieveOperationLogs
-} from "@/api/logs/operation-logs";
-import { actionTypes } from "@/constants";
-import type { Filter, OperationLog, Pagination } from "@/types";
-import { exportTable, formatDuration, actionIcon, hasAction } from "@/utils";
-import type { QTable, QTableColumn, QTableProps } from "quasar";
+  readMessageInbox,
+  readAllMessageInbox,
+  removeMessageInbox,
+  retrieveMessageInboxs
+} from "@/api/messages/inbox";
+import type { Filter, Message, MessageInbox, Pagination } from "@/types";
 import { Dialog, Notify, date } from "quasar";
-import { onMounted, reactive, ref } from "vue";
+import { onMounted, reactive, ref, computed } from "vue";
+import { actionIcon } from "@/utils";
+import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
-const visible = ref<boolean>(false);
+const route = useRoute();
+const router = useRouter();
 
-const tableRef = ref<QTable>();
-const rows = ref<Array<OperationLog>>([]);
-const filter = reactive<Filter<OperationLog>>({
-  module: { op: "eq", value: undefined },
-  action: { op: "eq", value: undefined }
+const rows = ref<Array<MessageInbox>>([]);
+
+const status = ref("");
+const filter = reactive<Filter<MessageInbox>>({
+  status: { op: "eq", value: status.value }
 });
 const loading = ref<boolean>(false);
 
-const initialValues: OperationLog = {
+const initialValues: Message = {
   id: null,
-  module: "",
-  targetId: null,
-  action: "",
-  params: ""
+  title: "",
+  scope: "ALL",
+  type: null,
+  targets: []
 };
-const row = ref<OperationLog>({ ...initialValues });
+const row = ref<Message>({ ...initialValues });
+
+const search = ref<string>("");
+const filteredRows = computed<Array<MessageInbox>>(() => {
+  const keyword = search.value.trim();
+
+  return keyword
+    ? rows.value.filter(item => item.message.title.includes(keyword))
+    : rows.value;
+});
 
 const pagination = ref({
   sortBy: "",
@@ -251,42 +147,17 @@ const pagination = ref({
   rowsNumber: 0
 });
 
-const selected = ref([]);
-
-const columns: QTableColumn<OperationLog>[] = [
-  { name: "module", label: "module", align: "left", field: "module" },
-  { name: "actions", label: "actions", align: "left", field: "action" },
-  { name: "params", label: "params", align: "left", field: "params" },
-  { name: "status", label: "status", align: "center", field: "status" },
-  { name: "duration", label: "duration", align: "center", field: "duration" },
-  {
-    name: "operatedBy",
-    label: "operatedBy",
-    align: "center",
-    field: "operatedBy"
-  },
-  {
-    name: "operatedAt",
-    label: "operatedAt",
-    align: "center",
-    field: "operatedAt"
-  },
-  { name: "id", label: "actions", field: "id" }
-];
-
 onMounted(() => {
-  tableRef.value?.requestServerInteraction();
+  onRequest();
 });
 
 /**
  * 查询列表
  */
-async function onRequest(
-  props: Parameters<NonNullable<QTableProps["onRequest"]>>[0]
-) {
+async function onRequest() {
   loading.value = true;
 
-  const { page, rowsPerPage, sortBy, descending } = props.pagination;
+  const { page, rowsPerPage, sortBy, descending } = pagination.value;
   const params: Pagination = { page, size: rowsPerPage, descending };
   if (sortBy) {
     params.sortBy = sortBy;
@@ -294,14 +165,37 @@ async function onRequest(
   }
 
   try {
-    const res = await retrieveOperationLogs(params, filter);
+    const res = await retrieveMessageInboxs(params, filter);
     pagination.value.page = page;
     pagination.value.rowsPerPage = rowsPerPage;
     pagination.value.sortBy = sortBy;
     pagination.value.descending = descending;
 
-    rows.value = res.data.content;
+    const sortedRows = [...res.data.content].sort(
+      (a: MessageInbox, b: MessageInbox) =>
+        date.getDateDiff(
+          b.message.publishedAt,
+          a.message.publishedAt,
+          "seconds"
+        )
+    );
     pagination.value.rowsNumber = res.data.totalElements;
+
+    const messageId = route.query.messageId;
+    if (messageId) {
+      const target = rows.value.find(
+        item => item.message.id === Number(messageId)
+      );
+
+      if (target) {
+        await readRow(target.message, false);
+      }
+    } else if (row.value.id) {
+      row.value = { ...row.value };
+    } else if (sortedRows.length > 0 && sortedRows[0]?.message) {
+      row.value = sortedRows[0]?.message;
+    }
+    rows.value = sortedRows;
   } catch {
     rows.value = [];
     pagination.value.rowsNumber = 0;
@@ -310,18 +204,23 @@ async function onRequest(
   }
 }
 
-function refresh() {
-  tableRef.value?.requestServerInteraction();
+async function readRow(data: MessageInbox, clearQueryHisgory = true) {
+  row.value = { ...data.message };
+  if (data.id && data.status === "UNREAD") {
+    await readMessageInbox(data.id);
+    await onRequest();
+  }
+  if (clearQueryHisgory && route.query.messageId) {
+    router.replace({ query: {} });
+  }
 }
 
-async function showRow(id: number) {
-  try {
-    const res = await fetchOperationLog(id);
-    row.value = res.data;
-  } catch {
-    row.value = { ...initialValues };
-  }
-  visible.value = true;
+/**
+ * read all
+ */
+async function readRows() {
+  await readAllMessageInbox();
+  await onRequest();
 }
 
 function removeRow(id: number, module: string) {
@@ -349,8 +248,8 @@ function removeRow(id: number, module: string) {
     }
 
     try {
-      await removeOperationLog(id);
-      refresh();
+      await removeMessageInbox(id);
+      onRequest();
       Notify.create({
         message: t("message.success", { action: t("action.remove") }),
         type: "positive"

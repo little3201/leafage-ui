@@ -9,7 +9,7 @@ import { dealFilters } from "@/utils";
  * @param filter Optional filter or sort parameters
  * @returns Rows data
  */
-export const retrieveMessageInbox = (
+export const retrieveMessageInboxs = (
   pagination: Pagination,
   filter?: Filter<MessageInbox>
 ) => {
@@ -17,15 +17,6 @@ export const retrieveMessageInbox = (
   return api.get(SERVER_URL.MESSAGE_INBOX, {
     params: { ...pagination, page: pagination.page - 1, filters }
   });
-};
-
-/**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchMessageInbox = (id: number) => {
-  return api.get(`${SERVER_URL.MESSAGE_INBOX}/${id}`);
 };
 
 /**

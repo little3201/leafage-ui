@@ -18,7 +18,7 @@ export const nodes_audits: Privilege[] = [
     path: "",
     component: "audits/patrols",
     name: "audits",
-    actions: ["create", "modify", "remove"],
+    actions: ["create", "modify", "remove", "enable", "disable"],
     count: 0,
     enabled: randomInt(2) > 0
   },
@@ -49,7 +49,7 @@ export const tree_audits: PrivilegeTreeNode[] = [
         meta: {
           path: "",
           component: "audits/patrols",
-          actions: ["create", "modify", "remove"]
+          actions: ["create", "modify", "remove", "enable", "disable"]
         }
       },
       {

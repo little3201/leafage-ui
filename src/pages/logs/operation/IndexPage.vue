@@ -211,7 +211,6 @@
 
 <script setup lang="ts">
 import {
-  fetchOperationLog,
   removeOperationLog,
   retrieveOperationLogs
 } from "@/api/logs/operation-logs";
@@ -271,7 +270,7 @@ const columns: QTableColumn<OperationLog>[] = [
     align: "center",
     field: "operatedAt"
   },
-  { name: "id", label: "actions", field: "id" }
+  { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
 onMounted(() => {
@@ -314,13 +313,9 @@ function refresh() {
   tableRef.value?.requestServerInteraction();
 }
 
-async function showRow(id: number) {
-  try {
-    const res = await fetchOperationLog(id);
-    row.value = res.data;
-  } catch {
-    row.value = { ...initialValues };
-  }
+async function showRow(data: OperationLog) {
+  row.value = data ? { ...data } : { ...initialValues };
+
   visible.value = true;
 }
 

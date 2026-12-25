@@ -195,7 +195,6 @@
             color="primary"
             :icon="actionIcon('modify')"
             @click="saveRow(props.row)"
-            class="q-mx-sm"
           />
           <q-btn
             v-if="
@@ -210,6 +209,27 @@
             color="negative"
             :icon="actionIcon('remove')"
             @click="removeRow(props.row.id, props.row.fullName)"
+            class="q-mx-sm"
+          />
+          <q-btn
+            v-if="props.row.enabled && hasAction($route.name, 'disable')"
+            title="disable"
+            padding="xs"
+            flat
+            round
+            color="warning"
+            :icon="actionIcon('disable')"
+            @click="disableRow(props.row.id)"
+          />
+          <q-btn
+            v-else-if="hasAction($route.name, 'enable')"
+            title="enable"
+            padding="xs"
+            flat
+            round
+            color="positive"
+            :icon="actionIcon('enable')"
+            @click="enableRow(props.row.id)"
           />
         </q-td>
       </template>
@@ -221,6 +241,7 @@
 import {
   createPatrol,
   enablePatrol,
+  disablePatrol,
   modifyPatrol,
   removePatrol,
   retrievePatrols
@@ -282,7 +303,7 @@ const columns: QTableColumn<Patrol>[] = [
     sortable: true
   },
   { name: "enabled", label: "enabled", align: "center", field: "enabled" },
-  { name: "id", label: "actions", field: "id" }
+  { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
 onMounted(() => {
@@ -342,6 +363,22 @@ async function enableRow(id: number) {
   }
 }
 
+async function disableRow(id: number) {
+  try {
+    await disablePatrol(id);
+    refresh();
+    Notify.create({
+      message: t("message.success", { action: t("action.disable") }),
+      type: "positive"
+    });
+  } catch {
+    Notify.create({
+      message: t("message.error", { action: t("action.disable") }),
+      type: "negative"
+    });
+  }
+}
+
 function onExport() {
   const exportColumns = columns.map(col => ({
     ...col,
@@ -350,7 +387,7 @@ function onExport() {
   exportTable(exportColumns, rows.value);
 }
 
-async function saveRow(row?: Patrol) {
+function saveRow(row?: Patrol) {
   form.value = row ? { ...row } : { ...initialValues };
 
   visible.value = true;

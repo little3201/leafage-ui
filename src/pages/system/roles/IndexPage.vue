@@ -201,7 +201,6 @@
             color="primary"
             :icon="actionIcon('modify')"
             @click="saveRow(props.row)"
-            class="q-ml-sm"
           />
           <q-btn
             v-if="hasAction($route.name, 'remove')"
@@ -215,15 +214,70 @@
             class="q-mx-sm"
           />
           <q-btn
-            v-if="hasAction($route.name, 'authorize')"
-            title="authorize"
+            title="more"
             padding="xs"
             flat
             round
-            color="negative"
-            :icon="actionIcon('authorize')"
-            @click="authorizeRow(props.row.id)"
-          />
+            dropdown-icon="none"
+            color="primary"
+            :icon="actionIcon('more')"
+          >
+            <q-menu anchor="bottom right" self="top right">
+              <q-list dense>
+                <q-item
+                  clickable
+                  v-close-popup
+                  v-if="props.row.enabled && hasAction($route.name, 'disable')"
+                >
+                  <q-item-section>
+                    <q-btn
+                      title="disable"
+                      padding="xs"
+                      flat
+                      round
+                      color="warning"
+                      :icon="actionIcon('disable')"
+                      @click="disableRow(props.row.id)"
+                    />
+                  </q-item-section>
+                </q-item>
+
+                <q-item
+                  clickable
+                  v-close-popup
+                  v-else-if="hasAction($route.name, 'enable')"
+                >
+                  <q-item-section>
+                    <q-btn
+                      title="enable"
+                      padding="xs"
+                      flat
+                      round
+                      color="positive"
+                      :icon="actionIcon('enable')"
+                      @click="enableRow(props.row.id)"
+                    />
+                  </q-item-section>
+                </q-item>
+
+                <q-item
+                  clickable
+                  v-close-popup
+                  v-if="hasAction($route.name, 'authorize')"
+                >
+                  <q-btn
+                    title="authorize"
+                    padding="xs"
+                    flat
+                    round
+                    color="negative"
+                    :icon="actionIcon('authorize')"
+                    @click="authorizeRow(props.row.id)"
+                  />
+                </q-item>
+              </q-list>
+            </q-menu>
+          </q-btn>
         </q-td>
       </template>
     </q-table>
@@ -256,6 +310,7 @@ import {
   authorize,
   createRole,
   enableRole,
+  disableRole,
   importRoles,
   modifyRole,
   removeRole,
@@ -319,7 +374,7 @@ const columns: QTableColumn<Role>[] = [
     sortable: true
   },
   { name: "enabled", label: "enabled", align: "center", field: "enabled" },
-  { name: "id", label: "actions", field: "id" }
+  { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
 onMounted(() => {
@@ -379,7 +434,23 @@ async function enableRow(id: number) {
   }
 }
 
-async function saveRow(row?: Role) {
+async function disableRow(id: number) {
+  try {
+    await disableRole(id);
+    refresh();
+    Notify.create({
+      message: t("message.success", { action: t("action.disable") }),
+      type: "positive"
+    });
+  } catch {
+    Notify.create({
+      message: t("message.error", { action: t("action.enable") }),
+      type: "negative"
+    });
+  }
+}
+
+function saveRow(row?: Role) {
   form.value = row ? { ...row } : { ...initialValues };
 
   visible.value = true;

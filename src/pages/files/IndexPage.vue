@@ -278,6 +278,16 @@
               }}
             </q-td>
           </template>
+          <template v-slot:body-cell-enabled="props">
+            <q-td :props="props">
+              <q-badge
+                :color="props.row.enabled ? 'positive' : 'negative'"
+                rounded
+                class="q-mr-xs"
+              />
+              {{ props.row.enabled ? $t("label.yes") : $t("label.no") }}
+            </q-td>
+          </template>
           <template v-slot:body-cell-id="props">
             <q-td :props="props">
               <q-btn
@@ -299,7 +309,27 @@
                 color="negative"
                 :icon="actionIcon('remove')"
                 @click="removeRow(props.row.id, props.row.name)"
-                class="q-ml-sm"
+                class="q-mx-sm"
+              />
+              <q-btn
+                v-if="props.row.enabled && hasAction($route.name, 'disable')"
+                title="disable"
+                padding="xs"
+                flat
+                round
+                color="warning"
+                :icon="actionIcon('disable')"
+                @click="disableRow(props.row.id)"
+              />
+              <q-btn
+                v-else-if="hasAction($route.name, 'enable')"
+                title="enable"
+                padding="xs"
+                flat
+                round
+                color="positive"
+                :icon="actionIcon('enable')"
+                @click="enableRow(props.row.id)"
               />
             </q-td>
           </template>
@@ -311,8 +341,9 @@
 
 <script setup lang="ts">
 import {
-  download,
-  fetchFile,
+  downloadFile,
+  enableFile,
+  disableFile,
   removeFile,
   retrieveFiles,
   uploadFile
@@ -362,14 +393,8 @@ const pagination = ref({
 
 const columns: QTableColumn<FileRecord>[] = [
   { name: "name", label: "name", align: "left", field: "name", sortable: true },
-  {
-    name: "contentType",
-    label: "contentType",
-    align: "left",
-    field: "contentType",
-    sortable: true
-  },
   { name: "size", label: "size", align: "left", field: "size", sortable: true },
+  { name: "enabled", label: "enabled", align: "center", field: "enabled" },
   {
     name: "lastModifiedDate",
     label: "lastModifiedDate",
@@ -377,7 +402,7 @@ const columns: QTableColumn<FileRecord>[] = [
     field: "lastModifiedDate",
     sortable: true
   },
-  { name: "id", label: "actions", field: "id" }
+  { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
 onMounted(() => {
@@ -421,15 +446,41 @@ function refresh() {
   tableRef.value?.requestServerInteraction();
 }
 
-async function showRow(id: number | undefined) {
-  if (id) {
-    try {
-      const res = await fetchFile(id);
-      row.value = res.data;
-    } catch {
-      row.value = { ...initialValues };
-    }
+async function enableRow(id: number) {
+  try {
+    await enableFile(id);
+    refresh();
+    Notify.create({
+      message: t("message.success", { action: t("action.enable") }),
+      type: "positive"
+    });
+  } catch {
+    Notify.create({
+      message: t("message.error", { action: t("action.enable") }),
+      type: "negative"
+    });
   }
+}
+
+async function disableRow(id: number) {
+  try {
+    await disableFile(id);
+    refresh();
+    Notify.create({
+      message: t("message.success", { action: t("action.disable") }),
+      type: "positive"
+    });
+  } catch {
+    Notify.create({
+      message: t("message.error", { action: t("action.enable") }),
+      type: "negative"
+    });
+  }
+}
+
+async function showRow(data: FileRecord) {
+  row.value = data ? { ...data } : { ...initialValues };
+
   visible.value = true;
 }
 
@@ -463,7 +514,7 @@ async function onUpload(files: readonly File[]) {
 
 async function downloadRow(id: number) {
   try {
-    await download(id);
+    await downloadFile(id);
     Notify.create({
       message: t("message.success", { action: t("action.download") }),
       type: "positive"
@@ -530,7 +581,7 @@ function onRowClick(evt: Event, row: FileRecord) {
     filter.superiorId!.value = row?.id;
     refresh();
   } else {
-    void showRow(row.id);
+    void showRow(row);
   }
 }
 

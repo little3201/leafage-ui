@@ -7,7 +7,7 @@ export const root_dictionaries: Privilege = {
   path: "dictionaries",
   component: "dictionaries",
   name: "dictionaries",
-  count: 5,
+  count: 0,
   enabled: randomInt(2) > 0
 };
 
@@ -38,7 +38,16 @@ export const tree_dictionaries: PrivilegeTreeNode[] = [
     name: "dictionaries",
     meta: {
       path: "dictionaries",
-      component: "dictionaries"
+      component: "dictionaries",
+      actions: [
+        "create",
+        "modify",
+        "remove",
+        "import",
+        "export",
+        "enable",
+        "disable"
+      ]
     }
   }
 ];
