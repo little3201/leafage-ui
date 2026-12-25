@@ -20,15 +20,6 @@ export const retrieveArchives = (
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchArchive = (id: number) => {
-  return api.get(`${SERVER_URL.ARCHIVE}/${id}`);
-};
-
-/**
  * Create a new row
  * @param row Row data
  * @returns Created row

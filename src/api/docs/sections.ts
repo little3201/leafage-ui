@@ -13,15 +13,6 @@ export const retrieveSectionTree = (ownerId: number, ownerType: string) => {
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchSection = (id: number) => {
-  return api.get(`${SERVER_URL.SECTION}/${id}`);
-};
-
-/**
  * Get row fields
  * @param id Row ID
  * @returns Fields data

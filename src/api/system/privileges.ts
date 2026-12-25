@@ -49,15 +49,6 @@ export const retrievePrivilegeActions = (id: number) => {
  * @param id Row ID
  * @returns Row data
  */
-export const fetchPrivilege = (id: number) => {
-  return api.get(`${SERVER_URL.PRIVILEGE}/${id}`);
-};
-
-/**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
 export const fetchPrivilegeAction = (id: number, actionId: number) => {
   return api.get(`${SERVER_URL.PRIVILEGE}/${id}/actions/${actionId}`);
 };

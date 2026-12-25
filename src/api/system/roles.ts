@@ -29,15 +29,6 @@ export const retrieveRolePrivileges = (id: number) => {
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchRole = (id: number) => {
-  return api.get(`${SERVER_URL.ROLE}/${id}`);
-};
-
-/**
  * Create a new row
  * @param row Row data
  * @returns Created row

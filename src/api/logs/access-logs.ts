@@ -20,15 +20,6 @@ export const retrieveAccessLogs = (
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchAccessLog = (id: number) => {
-  return api.get(`${SERVER_URL.ACCESS_LOG}/${id}`);
-};
-
-/**
  * Remove a row
  * @param id Row ID
  * @returns Deletion status

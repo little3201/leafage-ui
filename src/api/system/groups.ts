@@ -52,15 +52,6 @@ export const retrieveGroupPrivileges = (id: number) => {
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchGroup = (id: number) => {
-  return api.get(`${SERVER_URL.GROUP}/${id}`);
-};
-
-/**
  * Create a new row
  * @param row Row data
  * @returns Created row

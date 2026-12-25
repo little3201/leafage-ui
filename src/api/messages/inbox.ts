@@ -20,15 +20,6 @@ export const retrieveMessageInboxs = (
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchMessageInbox = (id: number) => {
-  return api.get(`${SERVER_URL.MESSAGE_INBOX}/${id}`);
-};
-
-/**
  * Modify an existing row
  * @param id Row ID
  * @returns Modified row

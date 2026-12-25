@@ -20,15 +20,6 @@ export const retrievePatrols = (
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchPatrol = (id: number) => {
-  return api.get(`${SERVER_URL.AUDIT_PATROL}/${id}`);
-};
-
-/**
  * Create a new row
  * @param row Row data
  * @returns Created row
