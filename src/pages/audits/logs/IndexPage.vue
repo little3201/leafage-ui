@@ -183,7 +183,7 @@ import {
   fetchAuditLog,
   removeAuditLog,
   retrieveAuditLogs
-} from "@/api/logs/audit-logs";
+} from "@/api/audits/logs";
 import type { AuditLog, Filter, Pagination } from "@/types";
 import { actionIcon, exportTable, formatDuration, hasAction } from "@/utils";
 import type { QTable, QTableColumn, QTableProps } from "quasar";

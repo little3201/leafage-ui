@@ -197,12 +197,12 @@
                   />
                 </div>
                 <div v-else-if="col.name === 'enabled'" class="text-center">
-                  <q-toggle
-                    v-model="props.row.enabled"
-                    @update:model-value="enableRow(props.row.id)"
-                    size="sm"
-                    color="positive"
+                  <q-badge
+                    :color="props.row.enabled ? 'positive' : 'negative'"
+                    rounded
+                    class="q-mr-xs"
                   />
+                  {{ props.row.enabled ? $t("label.yes") : $t("label.no") }}
                 </div>
                 <span v-else>{{ col.value }}</span>
               </q-td>

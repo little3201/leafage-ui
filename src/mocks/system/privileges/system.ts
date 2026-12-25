@@ -81,24 +81,6 @@ export const nodes_system: Privilege[] = [
     ],
     count: 0,
     enabled: randomInt(2) > 0
-  },
-  {
-    id: 6,
-    superiorId: 1,
-    path: "dictionaries",
-    component: "system/dictionaries",
-    name: "dictionaries",
-    actions: [
-      "create",
-      "modify",
-      "remove",
-      "import",
-      "export",
-      "enable",
-      "disable"
-    ],
-    count: 0,
-    enabled: randomInt(2) > 0
   }
 ];
 
@@ -152,6 +134,15 @@ export const tree_system: PrivilegeTreeNode[] = [
       },
       {
         id: 4,
+        name: "privileges",
+        meta: {
+          path: "privileges",
+          component: "system/privileges",
+          actions: ["modify", "import", "export", "enable", "disable"]
+        }
+      },
+      {
+        id: 5,
         name: "roles",
         meta: {
           path: "roles",
@@ -166,32 +157,6 @@ export const tree_system: PrivilegeTreeNode[] = [
             "enable",
             "disable"
           ]
-        }
-      },
-      {
-        id: 5,
-        name: "dictionaries",
-        meta: {
-          path: "dictionaries",
-          component: "system/dictionaries",
-          actions: [
-            "create",
-            "modify",
-            "remove",
-            "import",
-            "export",
-            "enable",
-            "disable"
-          ]
-        }
-      },
-      {
-        id: 6,
-        name: "privileges",
-        meta: {
-          path: "privileges",
-          component: "system/privileges",
-          actions: ["modify", "import", "export", "enable", "disable"]
         }
       }
     ]

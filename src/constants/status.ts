@@ -1,9 +1,9 @@
-export const shceduleStatus: {
+export const scheduleStatus: {
   [key: string]: "primary" | "positive" | "info" | "warning" | "negative";
 } = {
   PENDING: "info",
   RUNNING: "primary",
-  SUCCESS: "positive",
+  SUCCEED: "positive",
   FAILED: "negative",
   CANCELED: "warning"
 };

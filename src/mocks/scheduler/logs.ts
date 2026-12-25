@@ -7,7 +7,7 @@ const datas: SchedulerLog[] = [];
 
 for (let i = 1; i < 28; i++) {
   const status =
-    ["PENDING", "RUNNING", "SUCCESS", "FAILED", "CANCELED"][randomInt(5)] ||
+    ["PENDING", "RUNNING", "SUCCEED", "FAILED", "CANCELED"][randomInt(5)] ||
     "unknown";
   const row: SchedulerLog = {
     id: i,
@@ -18,7 +18,7 @@ for (let i = 1; i < 28; i++) {
       : randomInt(1000),
     nextExecuteTime: new Date(),
     status: status,
-    record: ["SUCCESS"].includes(status)
+    record: ["SUCCEED"].includes(status)
       ? "执行完成，无错误"
       : "执行失败，错误： xxxx"
   };

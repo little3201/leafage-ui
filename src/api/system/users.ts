@@ -56,12 +56,12 @@ export const enableUser = (id: number) => {
 };
 
 /**
- * Unlock an existing row
+ * Disable an existing row
  * @param id Row ID
- * @returns Unlock result
+ * @returns Disable result
  */
-export const unlockUser = (id: number) => {
-  return api.patch(`${SERVER_URL.USER}/${id}/unlock`);
+export const disableUser = (id: number) => {
+  return api.patch(`${SERVER_URL.USER}/${id}/disable`);
 };
 
 /**
@@ -74,50 +74,29 @@ export const removeUser = (id: number) => {
 };
 
 /**
- * Relation privileges for a specific row
- * @param ids Row IDs
- * @param privilegeIds Privilege id
- * @param actions Actions
- */
-export const relationUsersPrivileges = (
-  privilegeId: number,
-  relations: { key: number | string; actions: string[] }[]
-) => {
-  const datas = relations.map(item => {
-    return { username: item.key, actions: item.actions };
-  });
-  return api.patch(`${SERVER_URL.USER}/privileges/${privilegeId}`, datas);
-};
-
-/**
- * Remove privileges for a specific row
- * @param username Row username
- * @param privilegeIds Privilege id
- * @param actions Actions
- */
-export const removeUsersPrivileges = (
-  username: string,
-  privilegeId: number,
-  actions?: string[]
-) => {
-  if (actions && actions.length > 0) {
-    const params = { actions: actions.join(",") };
-    return api.delete(
-      `${SERVER_URL.USER}/${username}/privileges/${privilegeId}`,
-      { params }
-    );
-  } else {
-    return api.delete(
-      `${SERVER_URL.USER}/${username}/privileges/${privilegeId}`
-    );
-  }
-};
-
-/**
  * Import rows
  * @param file file
  * @returns
  */
 export const importUsers = (file: File) => {
   return api.postForm(`${SERVER_URL.USER}/import`, { file: file });
+};
+
+/**
+ * Relation roles for a specific row
+ * @param id Row ID
+ * @param roleIds Role ids
+ */
+export const addRoles = (id: number, roleIds: number[]) => {
+  return api.patch(`${SERVER_URL.USER}/${id}/roles`, roleIds);
+};
+
+/**
+ * Remove members for a specific row
+ * @param id Row ID
+ * @param roleIds Role ids
+ */
+export const removeRoles = (id: number, roleIds: number[]) => {
+  const params = roleIds ? { roleIds: roleIds.join(",") } : {};
+  return api.delete(`${SERVER_URL.USER}/${id}/roles`, { params });
 };

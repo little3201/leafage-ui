@@ -5,6 +5,11 @@ import { applyFilters } from "../../util";
 import { root_system, nodes_system, tree_system } from "./system";
 import { root_messages, nodes_messages, tree_messages } from "./messages";
 import { root_logs, nodes_logs, tree_logs } from "./logs";
+import {
+  root_dictionaries,
+  nodes_dictionaries,
+  tree_dictionaries
+} from "./dictionaries";
 import { root_regions, nodes_regions, tree_regions } from "./regions";
 import { root_files, nodes_files, tree_files } from "./file-records";
 import { root_docs, nodes_docs, tree_docs } from "./docs";
@@ -26,6 +31,7 @@ const datas: Privilege[] = [
   root_docs,
   root_messages,
   root_logs,
+  root_dictionaries,
   root_regions,
   root_files,
   root_schedulers,
@@ -37,6 +43,7 @@ const subDatas: Privilege[] = [
   ...nodes_docs,
   ...nodes_messages,
   ...nodes_logs,
+  ...nodes_dictionaries,
   ...nodes_regions,
   ...nodes_files,
   ...nodes_schedulers,
@@ -48,6 +55,7 @@ const treeNodes: PrivilegeTreeNode[] = [
   ...tree_docs,
   ...tree_messages,
   ...tree_logs,
+  ...tree_dictionaries,
   ...tree_regions,
   ...tree_files,
   ...tree_schedulers,

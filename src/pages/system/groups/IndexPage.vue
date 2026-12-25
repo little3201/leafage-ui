@@ -233,12 +233,12 @@
           </template>
           <template v-slot:body-cell-enabled="props">
             <q-td :props="props">
-              <q-toggle
-                v-model="props.row.enabled"
-                @update:model-value="enableRow(props.row.id)"
-                size="sm"
-                color="positive"
+              <q-badge
+                :color="props.row.enabled ? 'positive' : 'negative'"
+                rounded
+                class="q-mr-xs"
               />
+              {{ props.row.enabled ? $t("label.yes") : $t("label.no") }}
             </q-td>
           </template>
           <template v-slot:body-cell-id="props">
@@ -263,28 +263,72 @@
                 :icon="actionIcon('remove')"
                 @click="removeRow(props.row.id, props.row.name)"
               />
-
               <q-btn
-                v-if="hasAction($route.name, 'relation')"
-                title="relation"
+                title="more"
                 padding="xs"
                 flat
                 round
-                color="positive"
-                :icon="actionIcon('relation')"
-                @click="relationRow(props.row.id)"
+                dropdown-icon="none"
+                color="primary"
+                :icon="actionIcon('more')"
                 class="q-mx-sm"
-              />
-              <q-btn
-                v-if="hasAction($route.name, 'authorize')"
-                title="authorize"
-                padding="xs"
-                flat
-                round
-                color="negative"
-                :icon="actionIcon('authorize')"
-                @click="authorizeRow(props.row.id)"
-              />
+              >
+                <q-menu anchor="bottom right" self="top right">
+                  <q-list dense>
+                    <q-item
+                      clickable
+                      v-close-popup
+                      v-if="hasAction($route.name, 'role')"
+                    >
+                      <q-item-section>
+                        <q-btn
+                          title="role"
+                          padding="xs"
+                          flat
+                          round
+                          color="positive"
+                          :icon="actionIcon('role')"
+                          @click="relationRow(props.row.id)"
+                        />
+                      </q-item-section>
+                    </q-item>
+
+                    <q-item
+                      clickable
+                      v-close-popup
+                      v-if="hasAction($route.name, 'member')"
+                    >
+                      <q-item-section>
+                        <q-btn
+                          title="member"
+                          padding="xs"
+                          flat
+                          round
+                          color="positive"
+                          :icon="actionIcon('member')"
+                          @click="relationRow(props.row.id)"
+                        />
+                      </q-item-section>
+                    </q-item>
+
+                    <q-item
+                      clickable
+                      v-close-popup
+                      v-if="hasAction($route.name, 'authorize')"
+                    >
+                      <q-btn
+                        title="authorize"
+                        padding="xs"
+                        flat
+                        round
+                        color="negative"
+                        :icon="actionIcon('authorize')"
+                        @click="authorizeRow(props.row.id)"
+                      />
+                    </q-item>
+                  </q-list>
+                </q-menu>
+              </q-btn>
             </q-td>
           </template>
         </q-table>

@@ -165,7 +165,7 @@
               class="q-mr-sm"
               size="sm"
             />
-            <template v-if="props.row.actions.length > 3">
+            <template v-if="props.row.actions && props.row.actions.length > 3">
               <q-chip
                 color="primary"
                 text-color="white"

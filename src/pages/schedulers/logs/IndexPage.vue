@@ -26,11 +26,11 @@
               <strong>{{ $t("label.status") }}</strong>
               <q-chip
                 size="sm"
-                :color="shceduleStatus[row.status || '']"
+                :color="scheduleStatus[row.status || '']"
                 text-color="white"
               >
                 <q-icon
-                  :name="`sym_r_${shceduleStatusIcon[row.status || '']}`"
+                  :name="`sym_r_${scheduleStatusIcon[row.status || '']}`"
                   :class="[row.status === 'RUNNING' ? 'spin' : '', 'q-mr-xs']"
                 />
                 {{ row.status }}
@@ -159,9 +159,9 @@
       </template>
       <template v-slot:body-cell-status="props">
         <q-td :props="props">
-          <q-chip :color="shceduleStatus[props.row.status]" text-color="white">
+          <q-chip :color="scheduleStatus[props.row.status]" text-color="white">
             <q-icon
-              :name="`sym_r_${shceduleStatusIcon[props.row.status]}`"
+              :name="`sym_r_${scheduleStatusIcon[props.row.status]}`"
               :class="[props.row.status === 'RUNNING' ? 'spin' : '', 'q-mr-xs']"
               size="xs"
             />
@@ -206,8 +206,8 @@ import {
   fetchSchedulerLog,
   removeSchedulerLog,
   retrieveSchedulerLogs
-} from "@/api/logs/scheduler-logs";
-import { shceduleStatus, shceduleStatusIcon } from "@/constants";
+} from "@/api/scheduler/logs";
+import { scheduleStatus, scheduleStatusIcon } from "@/constants";
 import type { Filter, Pagination, SchedulerLog } from "@/types";
 import { exportTable, formatDuration, actionIcon, hasAction } from "@/utils";
 import type { QTable, QTableColumn, QTableProps } from "quasar";
@@ -258,7 +258,6 @@ const columns: QTableColumn<SchedulerLog>[] = [
     align: "center",
     field: "nextExecuteTime"
   },
-  { name: "record", label: "record", align: "center", field: "record" },
   { name: "id", label: "actions", field: "id" }
 ];
 

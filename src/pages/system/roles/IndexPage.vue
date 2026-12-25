@@ -180,26 +180,14 @@
         </q-tr>
       </template>
 
-      <template v-slot:body-cell-name="props">
-        <q-td :props="props">
-          <div class="row items-center">
-            <div class="column q-ml-sm">
-              <span class="text-subtitle">
-                {{ props.row.fullName }}
-              </span>
-              <span class="text-caption text-grey-7">{{ props.row.name }}</span>
-            </div>
-          </div>
-        </q-td>
-      </template>
       <template v-slot:body-cell-enabled="props">
         <q-td :props="props">
-          <q-toggle
-            v-model="props.row.enabled"
-            @update:model-value="enableRow(props.row.id)"
-            size="sm"
-            color="positive"
+          <q-badge
+            :color="props.row.enabled ? 'positive' : 'negative'"
+            rounded
+            class="q-mr-xs"
           />
+          {{ props.row.enabled ? $t("label.yes") : $t("label.no") }}
         </q-td>
       </template>
       <template v-slot:body-cell-id="props">

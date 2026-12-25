@@ -88,10 +88,10 @@ export const globalIcons: Record<string, string> = {
   ring: "notifications"
 };
 
-export const shceduleStatusIcon: { [key: string]: string } = {
+export const scheduleStatusIcon: { [key: string]: string } = {
   PENDING: "pending",
   RUNNING: "progress_activity",
-  SUCCESS: "check",
+  SUCCEED: "check_circle",
   FAILED: "error",
   CANCELED: "cancel"
 };

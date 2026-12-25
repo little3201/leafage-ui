@@ -213,7 +213,9 @@
                 class="q-mr-sm"
                 size="sm"
               />
-              <template v-if="props.row.actions.length > 3">
+              <template
+                v-if="props.row.actions && props.row.actions.length > 3"
+              >
                 <q-chip
                   color="primary"
                   text-color="white"
@@ -236,12 +238,12 @@
               </template>
             </div>
             <div v-else-if="col.name === 'enabled'" class="text-center">
-              <q-toggle
-                v-model="props.row.enabled"
-                @update:model-value="enableRow(props.row.id)"
-                size="sm"
-                color="positive"
+              <q-badge
+                :color="props.row.enabled ? 'positive' : 'negative'"
+                rounded
+                class="q-mr-xs"
               />
+              {{ props.row.enabled ? $t("label.yes") : $t("label.no") }}
             </div>
             <span v-else>{{ col.value }}</span>
           </q-td>
@@ -289,7 +291,7 @@
 </template>
 
 <script setup lang="ts">
-import { retrieveDictionarySubset } from "@/api/system/dictionaries";
+import { retrieveDictionarySubset } from "@/api/dictionaries";
 import {
   enablePrivilege,
   fetchPrivilege,

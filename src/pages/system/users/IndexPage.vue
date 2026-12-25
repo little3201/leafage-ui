@@ -176,26 +176,16 @@
       </template>
       <template v-slot:body-cell-enabled="props">
         <q-td :props="props">
-          <q-toggle
-            v-model="props.row.enabled"
-            @update:model-value="enableRow(props.row.id)"
-            size="sm"
-            color="positive"
+          <q-badge
+            :color="props.row.enabled ? 'positive' : 'negative'"
+            rounded
+            class="q-mr-xs"
           />
+          {{ props.row.enabled ? $t("label.yes") : $t("label.no") }}
         </q-td>
       </template>
       <template v-slot:body-cell-id="props">
         <q-td :props="props">
-          <q-btn
-            v-if="hasAction($route.name, 'unlock')"
-            title="unlock"
-            padding="xs"
-            flat
-            round
-            color="positive"
-            :icon="actionIcon('unlock')"
-            @click="unlockRow(props.row.id)"
-          />
           <q-btn
             v-if="hasAction($route.name, 'modify')"
             title="modify"
@@ -221,6 +211,72 @@
             :icon="actionIcon('remove')"
             @click="removeRow(props.row.id, props.row.fullName)"
           />
+          <q-btn
+            title="more"
+            padding="xs"
+            flat
+            round
+            dropdown-icon="none"
+            color="primary"
+            :icon="actionIcon('more')"
+            class="q-mx-sm"
+          >
+            <q-menu anchor="bottom right" self="top right">
+              <q-list dense>
+                <q-item
+                  clickable
+                  v-close-popup
+                  v-if="props.row.enable && hasAction($route.name, 'disable')"
+                >
+                  <q-item-section>
+                    <q-btn
+                      title="disable"
+                      padding="xs"
+                      flat
+                      round
+                      color="positive"
+                      :icon="actionIcon('disable')"
+                      @click="disableRow(props.row.id)"
+                    />
+                  </q-item-section>
+                </q-item>
+
+                <q-item
+                  clickable
+                  v-close-popup
+                  v-else-if="hasAction($route.name, 'enable')"
+                >
+                  <q-item-section>
+                    <q-btn
+                      title="enable"
+                      padding="xs"
+                      flat
+                      round
+                      color="positive"
+                      :icon="actionIcon('enable')"
+                      @click="enableRow(props.row.id)"
+                    />
+                  </q-item-section>
+                </q-item>
+
+                <q-item
+                  clickable
+                  v-close-popup
+                  v-if="hasAction($route.name, 'role')"
+                >
+                  <q-btn
+                    title="role"
+                    padding="xs"
+                    flat
+                    round
+                    color="negative"
+                    :icon="actionIcon('role')"
+                    @click="configRole(props.row.id)"
+                  />
+                </q-item>
+              </q-list>
+            </q-menu>
+          </q-btn>
         </q-td>
       </template>
     </q-table>
@@ -256,7 +312,9 @@ import {
   modifyUser,
   removeUser,
   retrieveUsers,
-  unlockUser
+  disableUser,
+  addRoles,
+  removeRoles
 } from "@/api/system/users";
 import type { Filter, Pagination, User } from "@/types";
 import { exportTable, actionIcon, hasAction } from "@/utils";
@@ -374,17 +432,17 @@ async function enableRow(id: number) {
   }
 }
 
-async function unlockRow(id: number) {
+async function disableRow(id: number) {
   try {
-    await unlockUser(id);
+    await disableUser(id);
     refresh();
     Notify.create({
-      message: t("message.success", { action: t("action.unlock") }),
+      message: t("message.success", { action: t("action.disable") }),
       type: "positive"
     });
   } catch {
     Notify.create({
-      message: t("message.error", { action: t("action.unlock") }),
+      message: t("message.error", { action: t("action.disable") }),
       type: "negative"
     });
   }
@@ -442,6 +500,19 @@ function removeRow(id: number, fullName: string) {
       });
     }
   });
+}
+
+async function configRole(id: number) {
+  try {
+    const res = await addRoles(id, []);
+    form.value = { ...res.data };
+    visible.value = true;
+  } catch {
+    Notify.create({
+      message: t("message.error", { action: t("action.modify") }),
+      type: "negative"
+    });
+  }
 }
 
 async function onSubmit() {
