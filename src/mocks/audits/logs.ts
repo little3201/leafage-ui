@@ -65,7 +65,9 @@ export const auditLogsHandlers = [
         Number(page) * Number(size),
         (Number(page) + 1) * Number(size)
       ),
-      totalElements: filtered.length
+      page: {
+        totalElements: filtered.length
+      }
     };
 
     return HttpResponse.json(data);

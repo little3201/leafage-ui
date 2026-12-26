@@ -23,10 +23,21 @@ export async function signIn() {
     code_challenge_method: "S256"
   });
 
-  const authorizeUrl = new URL(SERVER_BASE_URI + SERVER_URL.AUTHORIZE);
-  authorizeUrl.search = params.toString();
+  if (import.meta.env.DEV) {
+    try {
+      const res = await api.get(SERVER_URL.AUTHORIZE, {
+        params
+      });
+      window.location.replace(res.request.responseURL);
+    } catch {
+      window.location.replace("/login");
+    }
+  } else {
+    const authorizeUrl = new URL(SERVER_BASE_URI + SERVER_URL.AUTHORIZE);
+    authorizeUrl.search = params.toString();
 
-  window.location.replace(authorizeUrl.toString());
+    window.location.replace(authorizeUrl.toString());
+  }
 }
 
 export async function handleCallback() {
@@ -68,8 +79,17 @@ export async function signOut(idToken: string) {
     post_logout_redirect_uri: `${window.location.origin}`
   });
 
-  const logoutUrl = new URL(SERVER_BASE_URI + SERVER_URL.LOGOUT);
-  logoutUrl.search = params.toString();
+  if (import.meta.env.DEV) {
+    try {
+      const res = await api.post(SERVER_URL.LOGOUT, params);
+      window.location.replace(res.request.responseURL);
+    } catch {
+      window.location.replace("/login");
+    }
+  } else {
+    const logoutUrl = new URL(SERVER_BASE_URI + SERVER_URL.LOGOUT);
+    logoutUrl.search = params.toString();
 
-  window.location.replace(logoutUrl.toString());
+    window.location.replace(logoutUrl.toString());
+  }
 }

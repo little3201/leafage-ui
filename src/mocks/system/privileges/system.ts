@@ -1,5 +1,4 @@
 import type { Privilege, PrivilegeTreeNode } from "@/types";
-import { randomInt } from "../../util";
 
 export const root_system: Privilege = {
   id: 1,
@@ -9,7 +8,7 @@ export const root_system: Privilege = {
   redirect: "users",
   name: "system",
   count: 5,
-  enabled: randomInt(2) > 0
+  enabled: true
 };
 
 export const nodes_system: Privilege[] = [
@@ -32,7 +31,7 @@ export const nodes_system: Privilege[] = [
       "disable"
     ],
     count: 0,
-    enabled: randomInt(2) > 0
+    enabled: true
   },
   {
     id: 3,
@@ -51,7 +50,7 @@ export const nodes_system: Privilege[] = [
       "role"
     ],
     count: 0,
-    enabled: randomInt(2) > 0
+    enabled: true
   },
   {
     id: 4,
@@ -61,7 +60,7 @@ export const nodes_system: Privilege[] = [
     name: "privileges",
     actions: ["modify", "import", "export", "enable", "disable"],
     count: 0,
-    enabled: randomInt(2) > 0
+    enabled: true
   },
   {
     id: 5,
@@ -80,7 +79,7 @@ export const nodes_system: Privilege[] = [
       "disable"
     ],
     count: 0,
-    enabled: randomInt(2) > 0
+    enabled: true
   }
 ];
 

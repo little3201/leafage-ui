@@ -1,5 +1,4 @@
 import type { Privilege, PrivilegeTreeNode } from "@/types";
-import { randomInt } from "../../util";
 
 export const root_files: Privilege = {
   id: 13,
@@ -9,10 +8,21 @@ export const root_files: Privilege = {
   name: "files",
   actions: ["upload", "download", "remove", "enable", "disable"],
   count: 0,
-  enabled: randomInt(2) > 0
+  enabled: true
 };
 
-export const nodes_files: Privilege[] = [];
+export const nodes_files: Privilege[] = [
+  {
+    id: 13,
+    superiorId: null,
+    name: "files",
+    path: "files",
+    component: "files",
+    actions: ["upload", "download", "remove", "enable", "disable"],
+    count: 0,
+    enabled: true
+  }
+];
 
 export const tree_files: PrivilegeTreeNode[] = [
   {

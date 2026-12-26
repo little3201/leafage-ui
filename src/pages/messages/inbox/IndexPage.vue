@@ -2,7 +2,7 @@
   <q-page padding>
     <div class="row q-gutter-md">
       <div class="col-3">
-        <q-card flat class="column no-wrap" style="height: calc(100vh - 160px)">
+        <q-card flat class="column no-wrap" style="height: calc(100vh - 132px)">
           <q-card-section>
             <q-input
               dense
@@ -42,66 +42,58 @@
           </q-card-section>
           <q-separator inset />
           <q-card-section
-            class="col column no-wrap q-pa-none"
-            style="min-height: 0"
+            class="q-pa-none"
+            style="min-height: 0; overflow-y: auto"
           >
-            <div ref="scrollTargetRef" class="col overflow-auto">
-              <q-infinite-scroll
-                ref="infiniteScrollRef"
-                :scroll-target="scrollTargetRef ?? undefined"
-                @load="onRequest"
-                :offset="100"
-                :disable="!hasMore"
-              >
-                <q-list separator>
-                  <q-item
-                    clickable
-                    v-ripple
-                    v-for="(row, index) in filteredRows"
-                    :key="index"
-                    @click="readRow(row)"
-                  >
-                    <q-item-section>
-                      <q-item-label>
-                        {{ row.message.title }}
-                        <q-chip
-                          size="xs"
-                          square
-                          color="primary"
-                          text-color="white"
-                        >
-                          {{ row.message.type }}
-                        </q-chip>
-                      </q-item-label>
-                      <q-item-label caption lines="2">
-                        {{ row.message.body }}
-                      </q-item-label>
-                      <q-item-label caption>
-                        {{
-                          row.message.publishedAt
-                            ? date.formatDate(
-                                row.message.publishedAt,
-                                "YYYY-MM-DD HH:mm:ss"
-                              )
-                            : "-"
-                        }}
-                      </q-item-label>
-                    </q-item-section>
-                  </q-item>
-                </q-list>
-                <template #loading>
-                  <div class="row justify-center q-my-md">
-                    <q-spinner-dots color="primary" size="40px" />
-                  </div>
-                </template>
-              </q-infinite-scroll>
-            </div>
+            <q-infinite-scroll @load="onRequest" :offset="250">
+              <q-list separator>
+                <q-item
+                  clickable
+                  v-ripple
+                  v-for="(row, index) in filteredRows"
+                  :key="index"
+                  @click="readRow(row)"
+                >
+                  <q-item-section>
+                    <q-item-label>
+                      {{ row.message.title }}
+                      <q-chip
+                        size="xs"
+                        square
+                        color="primary"
+                        text-color="white"
+                      >
+                        {{ row.message.type }}
+                      </q-chip>
+                    </q-item-label>
+                    <q-item-label caption lines="2">
+                      {{ row.message.body }}
+                    </q-item-label>
+                    <q-item-label caption>
+                      {{
+                        row.message.publishedAt
+                          ? date.formatDate(
+                              row.message.publishedAt,
+                              "YYYY-MM-DD HH:mm:ss"
+                            )
+                          : "-"
+                      }}
+                    </q-item-label>
+                  </q-item-section>
+                </q-item>
+              </q-list>
+              <template #loading>
+                <div class="row justify-center q-my-md">
+                  <q-spinner-dots color="primary" size="40px" />
+                </div>
+              </template>
+            </q-infinite-scroll>
           </q-card-section>
         </q-card>
       </div>
 
       <div class="col">
-        <q-card flat>
+        <q-card flat style="height: calc(100vh - 132px)">
           <q-card-section v-if="row">
             {{ row.title }}
             <q-chip size="xs" square color="primary" text-color="white">
@@ -149,10 +141,6 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 
-const infiniteScrollRef = ref<QInfiniteScroll | null>(null);
-const scrollTargetRef = ref<HTMLElement | null>(null);
-
-const hasMore = ref<boolean>(true);
 const loading = ref<boolean>(false);
 
 const rows = ref<Array<MessageInbox>>([]);
@@ -233,9 +221,6 @@ async function onRequest(index: number, done: (stop?: boolean) => void) {
     // 更新下一页页码
     pagination.value.page++;
 
-    // 判断是否还有下一页
-    hasMore.value = rows.value.length < totalElements && sortedRows.length > 0;
-
     // 初始化右侧详情
     if (!row.value.id && sortedRows.length > 0) {
       row.value = { ...sortedRows[0].message };
@@ -253,9 +238,8 @@ async function onRequest(index: number, done: (stop?: boolean) => void) {
       }
     }
 
-    done(!hasMore.value);
+    done();
   } catch {
-    hasMore.value = false;
     done(true);
   } finally {
     loading.value = false;
@@ -337,12 +321,5 @@ async function refreshRows() {
   pagination.value.rowsNumber = 0;
 
   rows.value = [];
-  hasMore.value = true;
-
-  await nextTick();
-
-  infiniteScrollRef.value?.reset();
-  infiniteScrollRef.value?.resume();
-  infiniteScrollRef.value?.trigger();
 }
 </script>

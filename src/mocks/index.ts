@@ -24,6 +24,7 @@ import { dictionariesHandlers } from "./dictionaries";
 import { groupsHandlers } from "./system/groups";
 import { privilegesHandlers } from "./system/privileges";
 import { usersHandlers } from "./system/users";
+import { rolesHandlers } from "./system/roles";
 
 export const handlers = [
   ...accessLogsHandlers,
@@ -51,5 +52,6 @@ export const handlers = [
   ...usersHandlers,
   ...archivesHandlers,
   ...reportsHandlers,
-  ...templatesHandlers
+  ...templatesHandlers,
+  ...rolesHandlers
 ];

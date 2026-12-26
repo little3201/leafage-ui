@@ -102,7 +102,7 @@
           :rows="rows"
           :columns="columns"
           row-key="id"
-          :pagination="pagination"
+          v-model:pagination="pagination"
           :loading="loading"
           binary-state-sort
           @request="onRequest"
@@ -479,7 +479,7 @@ async function onRequest(
     pagination.value.descending = descending;
 
     rows.value = res.data.content;
-    pagination.value.rowsNumber = res.data.totalElements;
+    pagination.value.rowsNumber = res.data.page.totalElements;
   } catch {
     rows.value = [];
     pagination.value.rowsNumber = 0;
