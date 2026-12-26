@@ -94,7 +94,7 @@
 
       <div class="col">
         <q-card flat style="height: calc(100vh - 132px)">
-          <q-card-section v-if="row">
+          <q-card-section v-if="row.id">
             {{ row.title }}
             <q-chip size="xs" square color="primary" text-color="white">
               {{ row.type }}
@@ -129,10 +129,10 @@ import {
   removeMessageInbox,
   retrieveMessageInboxs
 } from "@/api/messages/inbox";
+import { fetchMessage } from "@/api/messages";
 import type { Filter, Message, MessageInbox, Pagination } from "@/types";
 import { Dialog, Notify, date } from "quasar";
-import type { QInfiniteScroll } from "quasar";
-import { nextTick, reactive, ref, computed } from "vue";
+import { reactive, ref, computed, watch } from "vue";
 import { actionIcon } from "@/utils";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
@@ -175,10 +175,21 @@ const pagination = ref({
   rowsNumber: 0
 });
 
+watch(
+  () => route.query.messageId,
+  async newVal => {
+    if (newVal) {
+      const res = await fetchMessage(Number(newVal));
+      row.value = { ...res.data };
+    }
+  },
+  { immediate: true }
+);
+
 /**
  * 查询列表
  */
-async function onRequest(index: number, done: (stop?: boolean) => void) {
+async function onRequest(_: number, done: (stop?: boolean) => void) {
   if (loading.value) {
     done();
     return;
@@ -201,7 +212,7 @@ async function onRequest(index: number, done: (stop?: boolean) => void) {
   try {
     const res = await retrieveMessageInboxs(params, filter);
 
-    const sortedRows = [...(res.data.content ?? [])].sort(
+    const sortedRows = [...res.data.content].sort(
       (a: MessageInbox, b: MessageInbox) =>
         date.getDateDiff(
           b.message.publishedAt,
@@ -227,15 +238,8 @@ async function onRequest(index: number, done: (stop?: boolean) => void) {
     }
 
     // URL 指定消息
-    const messageId = route.query.messageId;
-    if (messageId) {
-      const target = rows.value.find(
-        item => item.message.id === Number(messageId)
-      );
-
-      if (target) {
-        await readRow(target, false);
-      }
+    if (!route.query.messageId && !row.value.id && rows.value.length > 0) {
+      row.value = { ...rows.value[0]?.message };
     }
 
     done();
@@ -316,7 +320,7 @@ function removeRow(id: number, title: string) {
   });
 }
 
-async function refreshRows() {
+function refreshRows() {
   pagination.value.page = 1;
   pagination.value.rowsNumber = 0;
 

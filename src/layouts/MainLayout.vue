@@ -19,6 +19,7 @@
         <div class="q-mx-md">
           <ThemeToogle />
           <LanguageSelector class="q-mx-sm" />
+          <MessagePanel />
         </div>
         <div class="cursor-pointer">
           <div flat rounded>
@@ -118,6 +119,7 @@ import { signOut } from "@/api/authentication";
 import EssentialList from "@/components/EssentialList.vue";
 import LanguageSelector from "@/components/LanguageSelector.vue";
 import ThemeToogle from "@/components/ThemeToogle.vue";
+import MessagePanel from "@/components/MessagePanel.vue";
 
 const userStore = useUserStore();
 const { user } = storeToRefs(userStore);
