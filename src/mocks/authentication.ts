@@ -2,12 +2,6 @@ import { SERVER_URL } from "@/constants";
 import { http, HttpResponse } from "msw";
 
 export const authenticationHandlers = [
-  http.get(`/api${SERVER_URL.USERINFO}`, () => {
-    return HttpResponse.json({
-      sub: "admin"
-    });
-  }),
-
   http.get(`/api${SERVER_URL.AUTHORIZE}`, ({ request }) => {
     const url = new URL(request.url);
     const state = url.searchParams.get("state");

@@ -13,15 +13,6 @@ export const retrieveSectionTree = (ownerId: number, ownerType: string) => {
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchSection = (id: number) => {
-  return api.get(`${SERVER_URL.SECTION}/${id}`);
-};
-
-/**
  * Get row fields
  * @param id Row ID
  * @returns Fields data
@@ -97,9 +88,9 @@ export const modifySectionData = (id: number, row: SectionData) => {
 };
 
 /**
- * Enable or Disable an existing row
+ * Enable an existing row
  * @param id Row ID
- * @returns Enable or Disable result
+ * @returns Enable result
  */
 export const enableSection = (id: number) => {
   return api.patch(`${SERVER_URL.SECTION}/${id}`);

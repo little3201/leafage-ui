@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import type { ApexOptions, ApexLocale } from "apexcharts";
 import ApexCharts from "apexcharts";
-import { debounce, is } from "quasar";
+import { debounce, is, useEventListener } from "quasar";
 import { useAppStore } from "@/stores/app";
 import en from "apexcharts/dist/locales/en.json";
 import zhCN from "apexcharts/dist/locales/zh-cn.json";
@@ -46,6 +46,7 @@ const chartLocales: Record<string, ApexLocale> = {
 
 const styles = computed(() => {
   const width = is.number(props.width) ? `${props.width}px` : props.width;
+
   const height = is.number(props.height) ? `${props.height}px` : props.height;
 
   return {
@@ -81,6 +82,7 @@ const initChart = async () => {
     if (chart) {
       chart.destroy();
     }
+
     chart = new ApexCharts(elRef.value, options.value);
     await chart?.render();
   }
@@ -99,7 +101,9 @@ watch(theme, (newVal, oldVal) => {
 watch(locale, (newVal, oldVal) => {
   if (newVal !== oldVal) {
     const newLang = chartLocales[newVal]?.name ?? "en-US";
+
     chart?.setLocale(newLang);
+
     chart?.updateOptions?.({
       chart: { defaultLocale: newLang }
     });
@@ -118,27 +122,20 @@ const contentResizeHandler = (e: TransitionEvent): void => {
   }
 };
 
+// Quasar event listeners
+useEventListener(() => window, "resize", resizeHandler);
+
+useEventListener(
+  elRef,
+  "transitionend",
+  contentResizeHandler as (event: Event) => void
+);
+
 onMounted(async () => {
   await initChart();
-
-  window.addEventListener("resize", resizeHandler);
-  if (elRef.value) {
-    elRef.value.addEventListener(
-      "transitionend",
-      contentResizeHandler as (event: Event) => void
-    );
-  }
 });
 
 onBeforeUnmount(() => {
-  window.removeEventListener("resize", resizeHandler);
-  if (elRef.value) {
-    (elRef.value as Element).removeEventListener(
-      "transitionend",
-      contentResizeHandler as (event: Event) => void
-    );
-  }
-
   if (chart) {
     chart.destroy();
   }

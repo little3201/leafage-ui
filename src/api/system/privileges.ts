@@ -37,15 +37,6 @@ export const retrievePrivilegeTree = () => {
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchPrivilege = (id: number) => {
-  return api.get(`${SERVER_URL.PRIVILEGE}/${id}`);
-};
-
-/**
  * Modify an existing row
  * @param id Row ID
  * @param row Updated row data
@@ -56,12 +47,21 @@ export const modifyPrivilege = (id: number, row: Privilege) => {
 };
 
 /**
- * Enable or Disable an existing row
+ * Enable an existing row
  * @param id Row ID
- * @returns Enable or Disable result
+ * @returns Enable result
  */
 export const enablePrivilege = (id: number) => {
-  return api.patch(`${SERVER_URL.PRIVILEGE}/${id}`);
+  return api.patch(`${SERVER_URL.PRIVILEGE}/${id}/enable`);
+};
+
+/**
+ * Disable or Disable an existing row
+ * @param id Row ID
+ * @returns Disable result
+ */
+export const disablePrivilege = (id: number) => {
+  return api.patch(`${SERVER_URL.PRIVILEGE}/${id}/disable`);
 };
 
 /**

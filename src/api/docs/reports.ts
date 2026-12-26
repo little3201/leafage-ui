@@ -20,15 +20,6 @@ export const retrieveReports = (
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchReport = (id: number) => {
-  return api.get(`${SERVER_URL.REPORT}/${id}`);
-};
-
-/**
  * Create a new row
  * @param row Row data
  * @returns Created row
@@ -48,9 +39,9 @@ export const modifyReport = (id: number, row: Report) => {
 };
 
 /**
- * Enable or Disable an existing row
+ * Enable an existing row
  * @param id Row ID
- * @returns Enable or Disable result
+ * @returns Enable result
  */
 export const enableReport = (id: number) => {
   return api.patch(`${SERVER_URL.REPORT}/${id}`);

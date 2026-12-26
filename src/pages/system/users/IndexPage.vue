@@ -1,7 +1,7 @@
 <template>
   <q-page padding>
     <q-dialog v-model="visible" persistent>
-      <q-card style="width: 34em">
+      <q-card class="full-width" style="max-width: 34em">
         <q-form @submit="onSubmit">
           <q-card-section>
             <div class="text-h6">{{
@@ -78,7 +78,6 @@
       row-key="id"
       v-model:pagination="pagination"
       :loading="loading"
-      :filter="filter"
       binary-state-sort
       @request="onRequest"
       class="full-width"
@@ -86,7 +85,6 @@
       <template v-slot:top-left>
         <q-input
           dense
-          debounce="300"
           filled
           v-model="filter.username!.value"
           clearable
@@ -111,6 +109,7 @@
       </template>
       <template v-slot:top-right>
         <q-btn
+          v-if="hasAction($route.name, 'create')"
           title="create"
           round
           padding="xs"
@@ -121,6 +120,7 @@
           @click="saveRow()"
         />
         <q-btn
+          v-if="hasAction($route.name, 'import')"
           title="import"
           round
           padding="xs"
@@ -132,19 +132,22 @@
           @click="importRow"
         />
         <q-btn
+          v-if="hasAction($route.name, 'export')"
           title="export"
           round
           padding="xs"
           flat
           color="primary"
           :icon="actionIcon('export')"
-          @click="exportTable(columns, rows)"
+          @click="onExport"
         />
       </template>
 
       <template v-slot:header="props">
         <q-tr :props="props">
-          <q-th auto-width />
+          <q-th auto-width>
+            <q-checkbox dense color="primary" v-model="props.selected" />
+          </q-th>
           <q-th v-for="col in props.cols" :key="col.name" :props="props">
             {{ $t(`label.${col.label}`) }}
           </q-th>
@@ -157,7 +160,7 @@
             <q-avatar size="32px">
               <img
                 alt="avatar"
-                :src="`https://cdn.leafage.top/${props.row.username}`"
+                :src="`https://cdn.leafage.top/${props.row.username}.jpg`"
               />
             </q-avatar>
             <div class="column q-ml-sm">
@@ -171,56 +174,108 @@
           </div>
         </q-td>
       </template>
-      <template v-slot:body-cell-status="props">
-        <q-td :props="props">
-          <q-badge
-            :color="userStatus[props.row.status]"
-            rounded
-            class="q-mr-sm"
-          />
-          {{ props.row.status }}
-        </q-td>
-      </template>
       <template v-slot:body-cell-enabled="props">
         <q-td :props="props">
-          <q-toggle
-            v-model="props.row.enabled"
-            @update:model-value="enableRow(props.row.id)"
-            size="sm"
-            color="positive"
+          <q-badge
+            :color="props.row.enabled ? 'positive' : 'negative'"
+            rounded
+            class="q-mr-xs"
           />
+          {{ props.row.enabled ? $t("label.yes") : $t("label.no") }}
         </q-td>
       </template>
       <template v-slot:body-cell-id="props">
         <q-td :props="props">
           <q-btn
-            title="unlock"
-            padding="xs"
-            flat
-            round
-            color="positive"
-            :icon="actionIcon('unlock')"
-            @click="unlockRow(props.row.id)"
-          />
-          <q-btn
+            v-if="hasAction($route.name, 'modify')"
             title="modify"
             padding="xs"
             flat
             round
             color="primary"
             :icon="actionIcon('modify')"
-            @click="saveRow(props.row.id)"
-            class="q-mx-sm"
+            @click="saveRow(props.row)"
           />
           <q-btn
+            v-if="
+              hasAction($route.name, 'remove') &&
+              user &&
+              user.id !== props.row.id
+            "
             title="remove"
             padding="xs"
             flat
             round
             color="negative"
             :icon="actionIcon('remove')"
-            @click="removeRow(props.row.id)"
+            @click="removeRow(props.row.id, props.row.fullName)"
+            class="q-mx-sm"
           />
+          <q-btn
+            title="more"
+            padding="xs"
+            flat
+            round
+            dropdown-icon="none"
+            color="primary"
+            :icon="actionIcon('more')"
+          >
+            <q-menu anchor="bottom right" self="top right">
+              <q-list dense>
+                <q-item
+                  clickable
+                  v-close-popup
+                  v-if="props.row.enabled && hasAction($route.name, 'disable')"
+                >
+                  <q-item-section>
+                    <q-btn
+                      title="disable"
+                      padding="xs"
+                      flat
+                      round
+                      color="warning"
+                      :icon="actionIcon('disable')"
+                      @click="disableRow(props.row.id)"
+                    />
+                  </q-item-section>
+                </q-item>
+
+                <q-item
+                  clickable
+                  v-close-popup
+                  v-else-if="hasAction($route.name, 'enable')"
+                >
+                  <q-item-section>
+                    <q-btn
+                      title="enable"
+                      padding="xs"
+                      flat
+                      round
+                      color="positive"
+                      :icon="actionIcon('enable')"
+                      @click="enableRow(props.row.id)"
+                    />
+                  </q-item-section>
+                </q-item>
+
+                <q-item
+                  clickable
+                  v-close-popup
+                  v-if="hasAction($route.name, 'role')"
+                >
+                  <q-btn
+                    title="role"
+                    padding="xs"
+                    flat
+                    round
+                    color="negative"
+                    :icon="actionIcon('role')"
+                    @click="configRole(props.row.id)"
+                  />
+                </q-item>
+              </q-list>
+            </q-menu>
+          </q-btn>
         </q-td>
       </template>
     </q-table>
@@ -238,13 +293,8 @@
           <q-uploader
             flat
             bordered
-            :headers="[
-              {
-                name: 'Authorization',
-                value: `Bearer ${userStore.accessToken}`
-              }
-            ]"
             :factory="onUpload"
+            @uploaded="onUploaded"
             accept=".csv,.xls,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
           />
         </q-card-section>
@@ -257,24 +307,25 @@
 import {
   createUser,
   enableUser,
-  fetchUser,
   importUsers,
   modifyUser,
   removeUser,
   retrieveUsers,
-  unlockUser
+  disableUser,
+  addRoles,
+  removeRoles
 } from "@/api/system/users";
-import { userStatus } from "@/constants";
-import { useUserStore } from "@/stores/user";
 import type { Filter, Pagination, User } from "@/types";
-import { exportTable, actionIcon } from "@/utils";
+import { exportTable, actionIcon, hasAction } from "@/utils";
 import type { QTable, QTableColumn, QTableProps } from "quasar";
-import { Notify } from "quasar";
+import { useUserStore } from "@/stores/user";
+import { Dialog, Notify } from "quasar";
 import { onMounted, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
 const userStore = useUserStore();
+const { user } = userStore;
 
 const visible = ref<boolean>(false);
 const importVisible = ref<boolean>(false);
@@ -290,8 +341,7 @@ const initialValues: User = {
   id: null,
   username: "",
   fullName: "",
-  email: "",
-  status: ""
+  email: ""
 };
 const form = ref<User>({ ...initialValues });
 
@@ -320,15 +370,8 @@ const columns: QTableColumn<User>[] = [
     field: "email",
     sortable: true
   },
-  {
-    name: "status",
-    label: "status",
-    align: "center",
-    field: "status",
-    sortable: true
-  },
   { name: "enabled", label: "enabled", align: "center", field: "enabled" },
-  { name: "id", label: "actions", field: "id" }
+  { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
 onMounted(() => {
@@ -355,12 +398,10 @@ async function onRequest(
     pagination.value.descending = descending;
 
     rows.value = res.data.content;
-    pagination.value.rowsNumber = res.data.totalElements;
-  } catch (error) {
+    pagination.value.rowsNumber = res.data.page.totalElements;
+  } catch {
     rows.value = [];
     pagination.value.rowsNumber = 0;
-
-    throw error;
   } finally {
     loading.value = false;
   }
@@ -375,55 +416,101 @@ function refresh() {
 }
 
 async function enableRow(id: number) {
-  await enableUser(id);
-  refresh();
-}
-
-async function unlockRow(id: number) {
   try {
-    await unlockUser(id);
+    await enableUser(id);
     refresh();
     Notify.create({
-      message: t("message.success", { action: t("action.unlock") }),
+      message: t("message.success", { action: t("action.enable") }),
       type: "positive"
     });
-  } catch (error) {
+  } catch {
     Notify.create({
-      message: t("message.error", { action: t("action.unlock") }),
+      message: t("message.error", { action: t("action.enable") }),
       type: "negative"
     });
-    throw error;
   }
 }
 
-async function saveRow(id?: number) {
-  form.value = { ...initialValues };
-  if (id) {
-    try {
-      const res = await fetchUser(id);
-      form.value = res.data;
-    } catch (error) {
-      form.value = { ...initialValues };
-      throw error;
-    }
+async function disableRow(id: number) {
+  try {
+    await disableUser(id);
+    refresh();
+    Notify.create({
+      message: t("message.success", { action: t("action.disable") }),
+      type: "positive"
+    });
+  } catch {
+    Notify.create({
+      message: t("message.error", { action: t("action.disable") }),
+      type: "negative"
+    });
   }
+}
+
+function onExport() {
+  const exportColumns = columns.map(col => ({
+    ...col,
+    label: t(`label.${col.label}`)
+  }));
+  exportTable(exportColumns, rows.value);
+}
+
+function saveRow(row?: User) {
+  form.value = row ? { ...row } : { ...initialValues };
+
   visible.value = true;
 }
 
-async function removeRow(id: number) {
+function removeRow(id: number, fullName: string) {
+  Dialog.create({
+    title: t("action.remove"),
+    message: t("tips.removeWarning", {
+      module: t("page.users"),
+      data: fullName
+    }),
+    html: true,
+    cancel: {
+      label: t("action.cancel"),
+      flat: true,
+      color: "primary"
+    },
+    ok: {
+      label: t("tips.removeButtonText"),
+      flat: true,
+      color: "negative"
+    },
+    persistent: true
+  }).onOk(async () => {
+    if (id === null) {
+      return;
+    }
+
+    try {
+      await removeUser(id);
+      refresh();
+      Notify.create({
+        message: t("message.success", { action: t("action.remove") }),
+        type: "positive"
+      });
+    } catch {
+      Notify.create({
+        message: t("message.error", { action: t("action.remove") }),
+        type: "negative"
+      });
+    }
+  });
+}
+
+async function configRole(id: number) {
   try {
-    await removeUser(id);
-    refresh();
+    const res = await addRoles(id, []);
+    form.value = { ...res.data };
+    visible.value = true;
+  } catch {
     Notify.create({
-      message: t("message.success", { action: t("action.remove") }),
-      type: "positive"
-    });
-  } catch (error) {
-    Notify.create({
-      message: t("message.error", { action: t("action.remove") }),
+      message: t("message.error", { action: t("action.modify") }),
       type: "negative"
     });
-    throw error;
   }
 }
 
@@ -443,15 +530,23 @@ async function onSubmit() {
     });
 
     refresh();
-  } catch (error) {
+  } catch {
     Notify.create({
       message: t("message.error", {
         action: form.value.id ? t("action.modify") : t("action.create")
       }),
       type: "negative"
     });
-    throw error;
   }
+}
+
+function onUploaded() {
+  importVisible.value = false;
+  refresh();
+  Notify.create({
+    message: t("message.success", { action: t("action.import") }),
+    type: "positive"
+  });
 }
 
 async function onUpload(files: readonly File[]) {
@@ -460,13 +555,6 @@ async function onUpload(files: readonly File[]) {
   }
   try {
     const res = await importUsers(files[0]);
-    importVisible.value = false;
-    Notify.create({
-      message: t("message.success", { action: t("action.import") }),
-      type: "positive"
-    });
-
-    refresh();
     return res.data;
   } catch (error) {
     Notify.create({

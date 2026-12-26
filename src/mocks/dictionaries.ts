@@ -1,7 +1,7 @@
 import { http, HttpResponse } from "msw";
 import { SERVER_URL } from "@/constants";
 import type { Dictionary } from "@/types";
-import { applyFilters, randomInt } from "../util";
+import { applyFilters, randomInt } from "./util";
 
 const datas: Dictionary[] = [
   100, 200, 300, 400, 500, 600, 700, 800, 900, 1000
@@ -63,7 +63,9 @@ export const dictionariesHandlers = [
         Number(page) * Number(size),
         (Number(page) + 1) * Number(size)
       ),
-      totalElements: filtered.length
+      page: {
+        totalElements: filtered.length
+      }
     };
 
     return HttpResponse.json(data);

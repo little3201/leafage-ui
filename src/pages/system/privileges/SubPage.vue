@@ -135,13 +135,34 @@
         <q-td v-for="col in props.cols" :key="col.name">
           <div v-if="col.name === 'id'" class="text-right">
             <q-btn
+              v-if="hasAction($route.name, 'modify')"
               title="modify"
               padding="xs"
               flat
               round
               color="primary"
               :icon="actionIcon('modify')"
-              @click="saveRow(col.value)"
+              @click="saveRow(props.row)"
+            />
+            <q-btn
+              v-if="props.row.enabled && hasAction($route.name, 'disable')"
+              title="disable"
+              padding="xs"
+              flat
+              round
+              color="warning"
+              :icon="actionIcon('disable')"
+              @click="disableRow(props.row.id)"
+            />
+            <q-btn
+              v-else-if="hasAction($route.name, 'enable')"
+              title="enable"
+              padding="xs"
+              flat
+              round
+              color="positive"
+              :icon="actionIcon('enable')"
+              @click="enableRow(props.row.id)"
             />
           </div>
           <div v-else-if="col.name === 'name'">
@@ -151,13 +172,7 @@
               class="q-pr-sm"
             />{{ $t(`page.${col.value}`) }}
           </div>
-          <div
-            v-else-if="
-              col.name === 'actions' &&
-              props.row.actions &&
-              props.row.actions.length > 0
-            "
-          >
+          <div v-else-if="col.name === 'actions'">
             <q-chip
               v-for="(item, index) in visibleArray<string>(
                 props.row.actions,
@@ -170,7 +185,7 @@
               class="q-mr-sm"
               size="sm"
             />
-            <template v-if="props.row.actions.length > 3">
+            <template v-if="props.row.actions && props.row.actions.length > 3">
               <q-chip
                 color="primary"
                 text-color="white"
@@ -193,12 +208,12 @@
             </template>
           </div>
           <div v-else-if="col.name === 'enabled'">
-            <q-toggle
-              v-model="props.row.enabled"
-              @update:model-value="enableRow(props.row.id)"
-              size="sm"
-              color="positive"
+            <q-badge
+              :color="props.row.enabled ? 'positive' : 'negative'"
+              rounded
+              class="q-mr-xs"
             />
+            {{ props.row.enabled ? $t("label.yes") : $t("label.no") }}
           </div>
           <span v-else>{{ col.value }}</span>
         </q-td>
@@ -220,13 +235,13 @@
 <script setup lang="ts">
 import {
   enablePrivilege,
-  fetchPrivilege,
+  disablePrivilege,
   modifyPrivilege,
   retrievePrivilegeSubset
 } from "@/api/system/privileges";
 import { actionTypes, pageIcons } from "@/constants";
 import type { Dictionary, Privilege } from "@/types";
-import { visibleArray, actionIcon } from "@/utils";
+import { visibleArray, actionIcon, hasAction } from "@/utils";
 import type { QTable, QTableColumn } from "quasar";
 import { Notify } from "quasar";
 import { onMounted, ref } from "vue";
@@ -266,7 +281,7 @@ const columns: QTableColumn<Privilege>[] = [
   { name: "path", label: "path", align: "left", field: "path", sortable: true },
   { name: "actions", label: "actions", align: "left", field: "actions" },
   { name: "enabled", label: "enabled", align: "center", field: "enabled" },
-  { name: "id", label: "actions", field: "id" }
+  { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
 const subset = ref<Array<Privilege>>();
@@ -285,9 +300,8 @@ async function onRequest() {
     try {
       const res = await retrievePrivilegeSubset(props.superiorId);
       rows.value = res.data;
-    } catch (error) {
+    } catch {
       rows.value = [];
-      throw error;
     } finally {
       loading.value = false;
     }
@@ -299,22 +313,40 @@ function refresh() {
 }
 
 async function enableRow(id: number) {
-  await enablePrivilege(id);
-  refresh();
+  try {
+    await enablePrivilege(id);
+    refresh();
+    Notify.create({
+      message: t("message.success", { action: t("action.enable") }),
+      type: "positive"
+    });
+  } catch {
+    Notify.create({
+      message: t("message.error", { action: t("action.enable") }),
+      type: "negative"
+    });
+  }
 }
 
-async function saveRow(id: number) {
-  form.value = { ...initialValues };
-  // You can populate the form with existing user data based on the id
-  if (id) {
-    try {
-      const res = await fetchPrivilege(id);
-      form.value = res.data;
-    } catch (error) {
-      form.value = { ...initialValues };
-      throw error;
-    }
+async function disableRow(id: number) {
+  try {
+    await disablePrivilege(id);
+    refresh();
+    Notify.create({
+      message: t("message.success", { action: t("action.disable") }),
+      type: "positive"
+    });
+  } catch {
+    Notify.create({
+      message: t("message.error", { action: t("action.disable") }),
+      type: "negative"
+    });
   }
+}
+
+function saveRow(row?: Privilege) {
+  form.value = row ? { ...row } : { ...initialValues };
+
   visible.value = true;
 }
 
@@ -331,14 +363,13 @@ async function onSubmit() {
       });
 
       refresh();
-    } catch (error) {
+    } catch {
       Notify.create({
         message: t("message.error", {
           action: form.value.id ? t("action.modify") : t("action.create")
         }),
         type: "negative"
       });
-      throw error;
     }
   }
 }

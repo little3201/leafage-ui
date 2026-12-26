@@ -8,6 +8,7 @@ export default {
     template: "Template",
     actions: "Actions",
     name: "Name",
+    code: "Code",
     id: "ID",
     superior: "Superior",
     description: "Description",
@@ -44,7 +45,7 @@ export default {
     request: {
       body: "Request Body"
     },
-    operator: "Operator",
+    operatedBy: "Operator",
     operatedAt: "Operated At",
     module: "Module",
     sessionId: "Session ID",
@@ -53,6 +54,7 @@ export default {
     status: "Status",
     statusCode: "Response Code",
     startTime: "Started Time",
+    lastExecuteTime: "Last Execute Time",
     nextExecuteTime: "Next Execute Time",
     duration: "Duration",
     response: "Response",
@@ -66,7 +68,7 @@ export default {
     failure: "Failure",
     column: "Column ",
     areaCode: "Area Code",
-    postalCode: "Zip/Postal Code",
+    zipCode: "Zip Code",
     enabled: "Enabled",
     size: "Size",
     length: "Leng",
@@ -106,12 +108,14 @@ export default {
     unread: "Unread",
     mode: "Mode",
     sender: "Sender",
-    receiver: "Receiver",
+    targets: "Targets",
     publishedAt: "Published At",
     yes: "Yes",
     no: "No",
     task: "Task",
-    corn: "Corn"
+    corn: "Corn",
+    directory: "Directory",
+    message: "Error message"
   },
 
   action: {
@@ -158,7 +162,21 @@ export default {
     section: "Section",
     member: "Member",
     publish: "Publish",
-    readAll: "Read All"
+    archive: "Archive",
+    revoke: "Revoke",
+    read: "Read",
+    readAll: "Read All",
+    statistics: "Statistics",
+    privileges: "Retrieve Privileges",
+    addPrivilege: "Add Privilege",
+    removePrivilege: "Remove Privilege",
+    members: "Retrieve Members",
+    addMembers: "Add Members",
+    removeMembers: "Remove Members",
+    role: "Role",
+    roles: "Retrieve Roles",
+    addRoles: "Add Roles",
+    removeRoles: "Remove Roles"
   },
 
   page: {
@@ -228,7 +246,7 @@ export default {
 
     confirm: "Are you sure ?",
     removeWarning:
-      "This action cannot be undone. This will permanently remove the <strong>{module}/{data}</strong>.",
+      "This action cannot be undone. This will permanently remove the [{module}/{data}].",
     removeButtonText: "I understand, remove it.",
     disableWarning:
       "After disabling the data, the current data and associated data will be unavailable.",
@@ -237,10 +255,17 @@ export default {
       "This action cannot be undone. This will permanently remove all items.",
     clearButtonText: "I understand, clear all.",
     publishWarning:
-      "After clicking OK, the current message <strong>{data}</strong> will be immediately sent to the recipient.",
-    publishButtonText: "I'm sure, release immediately.",
+      "After clicking OK, the current message [{data}] will be published immediately.",
+    publishButtonText: "I'm sure, published immediately.",
+    revokeWarning:
+      "After clicking OK, the current message [{data}] will be revoked immediately, read message cannot be revoked.",
+    revokeButtonText: "I'm sure, revoke immediately.",
+    revokeTimeoutText:
+      "The message was sent over 30 minutes ago, so it can't be undone.",
     welcome: "Hi! Welcome Back.",
     subtitle: "Please sign in to continue exploring.",
-    forgotPassword: "Forgot The Password ?"
+    forgotPassword: "Forgot The Password ?",
+    authorizeHint:
+      "Selecting a menu grants view permission; configure other action permissions separately."
   }
 };

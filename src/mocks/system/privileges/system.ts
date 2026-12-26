@@ -1,5 +1,4 @@
 import type { Privilege, PrivilegeTreeNode } from "@/types";
-import { randomInt } from "../../util";
 
 export const root_system: Privilege = {
   id: 1,
@@ -9,7 +8,7 @@ export const root_system: Privilege = {
   redirect: "users",
   name: "system",
   count: 5,
-  enabled: randomInt(2) > 0
+  enabled: true
 };
 
 export const nodes_system: Privilege[] = [
@@ -25,13 +24,14 @@ export const nodes_system: Privilege[] = [
       "remove",
       "import",
       "export",
-      "relation",
+      "role",
+      "member",
       "authorize",
       "enable",
       "disable"
     ],
     count: 0,
-    enabled: randomInt(2) > 0
+    enabled: true
   },
   {
     id: 3,
@@ -47,10 +47,10 @@ export const nodes_system: Privilege[] = [
       "export",
       "enable",
       "disable",
-      "unlock"
+      "role"
     ],
     count: 0,
-    enabled: randomInt(2) > 0
+    enabled: true
   },
   {
     id: 4,
@@ -60,25 +60,26 @@ export const nodes_system: Privilege[] = [
     name: "privileges",
     actions: ["modify", "import", "export", "enable", "disable"],
     count: 0,
-    enabled: randomInt(2) > 0
+    enabled: true
   },
   {
-    id: 6,
+    id: 5,
     superiorId: 1,
-    path: "dictionaries",
-    component: "system/dictionaries",
-    name: "dictionaries",
+    path: "roles",
+    component: "system/roles",
+    name: "roles",
     actions: [
       "create",
       "modify",
       "remove",
       "import",
       "export",
+      "authorize",
       "enable",
       "disable"
     ],
     count: 0,
-    enabled: randomInt(2) > 0
+    enabled: true
   }
 ];
 
@@ -104,7 +105,8 @@ export const tree_system: PrivilegeTreeNode[] = [
             "remove",
             "import",
             "export",
-            "relation",
+            "role",
+            "member",
             "authorize",
             "enable",
             "disable"
@@ -125,34 +127,35 @@ export const tree_system: PrivilegeTreeNode[] = [
             "export",
             "enable",
             "disable",
-            "unlock"
+            "role"
           ]
         }
       },
       {
-        id: 5,
-        name: "dictionaries",
+        id: 4,
+        name: "privileges",
         meta: {
-          path: "dictionaries",
-          component: "system/dictionaries",
+          path: "privileges",
+          component: "system/privileges",
+          actions: ["modify", "import", "export", "enable", "disable"]
+        }
+      },
+      {
+        id: 5,
+        name: "roles",
+        meta: {
+          path: "roles",
+          component: "system/roles",
           actions: [
             "create",
             "modify",
             "remove",
             "import",
             "export",
+            "authorize",
             "enable",
             "disable"
           ]
-        }
-      },
-      {
-        id: 6,
-        name: "privileges",
-        meta: {
-          path: "privileges",
-          component: "system/privileges",
-          actions: ["modify", "import", "export", "enable", "disable"]
         }
       }
     ]

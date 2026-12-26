@@ -1,36 +1,32 @@
 import { http, HttpResponse } from "msw";
 import { SERVER_URL } from "@/constants";
-import type { Message, User } from "@/types";
+import type { Message, MessageTarget } from "@/types";
 import { applyFilters, randomInt } from "../util";
 
 export const datas: Message[] = [];
-const users: User[] = [];
+const targets: MessageTarget[] = [];
 
-for (let i = 1; i < 5; i++) {
-  const row: User = {
+for (let i = 1; i < 10; i++) {
+  const row: MessageTarget = {
     id: i,
-    username:
-      ["admin", "zhangsan", "lisi", "wangmazi", "guangtouqiang"][
-        randomInt(5)
-      ] || "admin",
-    fullName: "Name_" + i,
-    email: "use***" + "@**t.com"
+    name: "Target_" + i
   };
-  users.push(row);
+  targets.push(row);
 }
+
 for (let i = 1; i < 18; i++) {
   const random = randomInt(3);
   const row: Message = {
     id: i,
     title: "The message title_" + i,
+    scope: ["ALL", "USER", "GROUP", "ROLE"][randomInt(4)] || "ALL",
+    type:
+      ["系统公告", "部门通知", "全员信", "通知"][randomInt(4)] || "系统公告",
     sender: "admin",
-    scope: "ALL",
-    type: ["系统公告", "部门通知", "全员信", "通知"][randomInt(4)] || "",
-    receiver:
-      random / 2 > 0 ? null : users.filter((_, index) => index < randomInt(5)),
+    targets: targets.filter((_, index) => index < randomInt(5)),
     status: ["DRAFT", "PUBLISHED", "REVOKED"][random] || "DRAFT",
     body: "This is the message body, Do you know what append with the system, it'is very nice, do you like it?",
-    publishedAt: new Date()
+    publishedAt: random === 1 ? new Date() : null
   };
   datas.push(row);
 }
@@ -60,7 +56,9 @@ export const messagesHandlers = [
         Number(page) * Number(size),
         (Number(page) + 1) * Number(size)
       ),
-      totalElements: filtered.length
+      page: {
+        totalElements: filtered.length
+      }
     };
 
     return HttpResponse.json(data);
@@ -85,6 +83,22 @@ export const messagesHandlers = [
       // Don't forget to declare a semantic "201 Created"
       // response and send back the newly created Row!
       return HttpResponse.json({ ...newData, id: id }, { status: 202 });
+    } else {
+      return HttpResponse.error();
+    }
+  }),
+  http.patch(`/api${SERVER_URL.MESSAGE}/:id/publish`, ({ params }) => {
+    const { id } = params;
+    if (id) {
+      return HttpResponse.json(true);
+    } else {
+      return HttpResponse.error();
+    }
+  }),
+  http.patch(`/api${SERVER_URL.MESSAGE}/:id/revoke`, ({ params }) => {
+    const { id } = params;
+    if (id) {
+      return HttpResponse.json(true);
     } else {
       return HttpResponse.error();
     }

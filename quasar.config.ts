@@ -54,6 +54,7 @@ export default defineConfig(ctx => {
       defineEnv: {
         API: "/api",
         CLIENT_ID: "pkce-client",
+        SERVER_BASE_URI: "http://127.0.0.1:8760",
         APP_TITLE: "Leafage"
       },
       // ignorePublicFolder: true,
@@ -86,7 +87,6 @@ export default defineConfig(ctx => {
     // Full list of options: // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#devServer
     devServer: {
       // https: true,
-      open: true, // opens browser window automatically
       proxy: {
         "^/api": {
           target: "http://127.0.0.1:8760",
@@ -117,7 +117,7 @@ export default defineConfig(ctx => {
       // directives: [],
 
       // Quasar plugins
-      plugins: ["Notify", "Cookies"]
+      plugins: ["Notify", "Dialog", "Cookies"]
     },
 
     // animations: 'all', // --- includes all animations

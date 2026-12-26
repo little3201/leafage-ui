@@ -51,8 +51,8 @@
               {{ row.duration ? formatDuration(row.duration) : "" }}
             </p>
             <p
-              ><strong>{{ $t("label.operator") }}</strong>
-              {{ row.operator }}
+              ><strong>{{ $t("label.operatedBy") }}</strong>
+              {{ row.operatedBy }}
             </p>
           </div>
           <div class="row q-gutter-md">
@@ -75,7 +75,6 @@
       row-key="id"
       v-model:pagination="pagination"
       :loading="loading"
-      :filter="filter"
       binary-state-sort
       @request="onRequest"
       class="full-width"
@@ -108,6 +107,7 @@
       </template>
       <template v-slot:top-right>
         <q-btn
+          v-if="hasAction($route.name, 'clear')"
           title="clear"
           round
           padding="xs"
@@ -117,6 +117,7 @@
           :icon="actionIcon('clear')"
         />
         <q-btn
+          v-if="hasAction($route.name, 'export')"
           title="export"
           round
           padding="xs"
@@ -129,7 +130,9 @@
 
       <template v-slot:header="props">
         <q-tr :props="props">
-          <q-th auto-width />
+          <q-th auto-width>
+            <q-checkbox dense color="primary" v-model="props.selected" />
+          </q-th>
           <q-th v-for="col in props.cols" :key="col.name" :props="props">
             <span v-if="col.label === 'body'">{{
               $t("label.request.body")
@@ -191,13 +194,14 @@
       <template v-slot:body-cell-id="props">
         <q-td :props="props">
           <q-btn
+            v-if="hasAction($route.name, 'remove')"
             title="remove"
             padding="xs"
             flat
             round
             color="negative"
             :icon="actionIcon('remove')"
-            @click="removeRow(props.row.id)"
+            @click="removeRow(props.row.id, props.row.module)"
           />
         </q-td>
       </template>
@@ -207,15 +211,14 @@
 
 <script setup lang="ts">
 import {
-  fetchOperationLog,
   removeOperationLog,
   retrieveOperationLogs
 } from "@/api/logs/operation-logs";
 import { actionTypes } from "@/constants";
 import type { Filter, OperationLog, Pagination } from "@/types";
-import { exportTable, formatDuration, actionIcon } from "@/utils";
+import { exportTable, formatDuration, actionIcon, hasAction } from "@/utils";
 import type { QTable, QTableColumn, QTableProps } from "quasar";
-import { Notify, date } from "quasar";
+import { Dialog, Notify, date } from "quasar";
 import { onMounted, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -253,17 +256,21 @@ const columns: QTableColumn<OperationLog>[] = [
   { name: "module", label: "module", align: "left", field: "module" },
   { name: "actions", label: "actions", align: "left", field: "action" },
   { name: "params", label: "params", align: "left", field: "params" },
-  { name: "response", label: "response", align: "left", field: "response" },
   { name: "status", label: "status", align: "center", field: "status" },
   { name: "duration", label: "duration", align: "center", field: "duration" },
-  { name: "operator", label: "operator", align: "center", field: "operator" },
+  {
+    name: "operatedBy",
+    label: "operatedBy",
+    align: "center",
+    field: "operatedBy"
+  },
   {
     name: "operatedAt",
     label: "operatedAt",
     align: "center",
     field: "operatedAt"
   },
-  { name: "id", label: "actions", field: "id" }
+  { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
 onMounted(() => {
@@ -279,7 +286,7 @@ async function onRequest(
   loading.value = true;
 
   const { page, rowsPerPage, sortBy, descending } = props.pagination;
-  const params: Pagination = { page, size: rowsPerPage };
+  const params: Pagination = { page, size: rowsPerPage, descending };
   if (sortBy) {
     params.sortBy = sortBy;
     params.descending = descending;
@@ -293,12 +300,10 @@ async function onRequest(
     pagination.value.descending = descending;
 
     rows.value = res.data.content;
-    pagination.value.rowsNumber = res.data.totalElements;
-  } catch (error) {
+    pagination.value.rowsNumber = res.data.page.totalElements;
+  } catch {
     rows.value = [];
     pagination.value.rowsNumber = 0;
-
-    throw error;
   } finally {
     loading.value = false;
   }
@@ -308,31 +313,49 @@ function refresh() {
   tableRef.value?.requestServerInteraction();
 }
 
-async function showRow(id: number) {
-  try {
-    const res = await fetchOperationLog(id);
-    row.value = res.data;
-  } catch (error) {
-    row.value = { ...initialValues };
-    throw error;
-  }
+async function showRow(data: OperationLog) {
+  row.value = data ? { ...data } : { ...initialValues };
+
   visible.value = true;
 }
 
-async function removeRow(id: number) {
-  try {
-    await removeOperationLog(id);
-    refresh();
-    Notify.create({
-      message: t("message.success", { action: t("action.remove") }),
-      type: "positive"
-    });
-  } catch (error) {
-    Notify.create({
-      message: t("message.error", { action: t("action.remove") }),
-      type: "negative"
-    });
-    throw error;
-  }
+function removeRow(id: number, module: string) {
+  Dialog.create({
+    title: t("action.remove"),
+    message: t("tips.removeWarning", {
+      module: t("page.operationLogs"),
+      data: module
+    }),
+    html: true,
+    cancel: {
+      label: t("action.cancel"),
+      flat: true,
+      color: "primary"
+    },
+    ok: {
+      label: t("tips.removeButtonText"),
+      flat: true,
+      color: "negative"
+    },
+    persistent: true
+  }).onOk(async () => {
+    if (id === null) {
+      return;
+    }
+
+    try {
+      await removeOperationLog(id);
+      refresh();
+      Notify.create({
+        message: t("message.success", { action: t("action.remove") }),
+        type: "positive"
+      });
+    } catch {
+      Notify.create({
+        message: t("message.error", { action: t("action.remove") }),
+        type: "negative"
+      });
+    }
+  });
 }
 </script>

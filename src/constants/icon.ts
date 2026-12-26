@@ -9,8 +9,10 @@ export const actionIcons: Record<string, string> = {
   download: "download",
   unlock: "lock_open",
   relation: "link",
-  member: "group_add_outline",
-  authorize: "privacy_tip_outline",
+  member: "group_add",
+  authorize: "privacy_tip",
+  read: "visibility",
+  role: "manage_accounts",
   config: "plug_connect",
   execute: "motion_play",
   enable: "check_circle",
@@ -36,6 +38,7 @@ export const pageIcons: Record<string, string> = {
   groups: "account_tree",
   users: "person",
   privileges: "admin_panel_settings",
+  roles: "person_shield",
   dictionaries: "book_3",
   logs: "lab_profile",
   operationLogs: "clinical_notes",
@@ -85,10 +88,10 @@ export const globalIcons: Record<string, string> = {
   ring: "notifications"
 };
 
-export const shceduleStatusIcon: { [key: string]: string } = {
+export const scheduleStatusIcon: { [key: string]: string } = {
   PENDING: "pending",
   RUNNING: "progress_activity",
-  SUCCESS: "check",
+  SUCCEED: "check_circle",
   FAILED: "error",
   CANCELED: "cancel"
 };

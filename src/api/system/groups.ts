@@ -1,6 +1,6 @@
 import { api } from "@/boot/axios";
 import { SERVER_URL } from "@/constants";
-import type { Filter, Group, Pagination } from "@/types";
+import type { Filter, Group, Pagination, PrivilegeActions } from "@/types";
 import { dealFilters } from "@/utils";
 
 /**
@@ -52,15 +52,6 @@ export const retrieveGroupPrivileges = (id: number) => {
 };
 
 /**
- * Fetch a specific row
- * @param id Row ID
- * @returns Row data
- */
-export const fetchGroup = (id: number) => {
-  return api.get(`${SERVER_URL.GROUP}/${id}`);
-};
-
-/**
  * Create a new row
  * @param row Row data
  * @returns Created row
@@ -80,9 +71,9 @@ export const modifyGroup = (id: number, row: Group) => {
 };
 
 /**
- * Enable or Disable an existing row
+ * Enable an existing row
  * @param id Row ID
- * @returns Enable or Disable result
+ * @returns Enable result
  */
 export const enableGroup = (id: number) => {
   return api.patch(`${SERVER_URL.GROUP}/${id}`);
@@ -98,11 +89,11 @@ export const removeGroup = (id: number) => {
 };
 
 /**
- * Relation members for a specific row
+ * Add members for a specific row
  * @param id Row ID
  * @param usernames usernames
  */
-export const relationGroupMembers = (id: number, usernames: string[]) => {
+export const addMembers = (id: number, usernames: string[]) => {
   return api.patch(`${SERVER_URL.GROUP}/${id}/members`, usernames);
 };
 
@@ -111,17 +102,17 @@ export const relationGroupMembers = (id: number, usernames: string[]) => {
  * @param id Row ID
  * @param usernames usernames
  */
-export const removeGroupMembers = (id: number, usernames: string[]) => {
+export const removeMembers = (id: number, usernames: string[]) => {
   const params = usernames ? { usernames: usernames.join(",") } : {};
   return api.delete(`${SERVER_URL.GROUP}/${id}/members`, { params });
 };
 
 /**
- * Relation roles for a specific row
+ * Add roles for a specific row
  * @param id Row ID
  * @param roleIds Role ids
  */
-export const relationGroupRoles = (id: number, roleIds: number[]) => {
+export const addRoles = (id: number, roleIds: number[]) => {
   return api.patch(`${SERVER_URL.GROUP}/${id}/roles`, roleIds);
 };
 
@@ -130,43 +121,19 @@ export const relationGroupRoles = (id: number, roleIds: number[]) => {
  * @param id Row ID
  * @param roleIds Role ids
  */
-export const removeGroupRoles = (id: number, roleIds: number[]) => {
+export const removeRoles = (id: number, roleIds: number[]) => {
   const params = roleIds ? { roleIds: roleIds.join(",") } : {};
   return api.delete(`${SERVER_URL.GROUP}/${id}/roles`, { params });
 };
 
 /**
- * Relation privileges for a specific row
+ * Authorize privileges for a specific row
  * @param id Row ID
- * @param privilegeId Privilege id
- * @param action Action
+ * @param authorities Privilege actions
+ * @returns Authorize result
  */
-export const relationGroupPrivileges = (
-  id: number,
-  privilegeId: number,
-  action?: string
-) => {
-  return api.patch(
-    `${SERVER_URL.GROUP}/${id}/privileges/${privilegeId}`,
-    {},
-    { params: { action } }
-  );
-};
-
-/**
- * Remove privileges for a specific row
- * @param id Row ID
- * @param privilegeId Privilege id
- * @param action Action
- */
-export const removeGroupPrivileges = (
-  id: number,
-  privilegeId: number,
-  action?: string
-) => {
-  return api.delete(`${SERVER_URL.GROUP}/${id}/privileges/${privilegeId}`, {
-    params: { action }
-  });
+export const authorize = (id: number, authorities: PrivilegeActions[]) => {
+  return api.patch(`${SERVER_URL.ROLE}/${id}/privileges`, authorities);
 };
 
 /**

@@ -1,5 +1,4 @@
 import type { Privilege, PrivilegeTreeNode } from "@/types";
-import { randomInt } from "../../util";
 
 export const root_audits: Privilege = {
   id: 10,
@@ -8,7 +7,7 @@ export const root_audits: Privilege = {
   component: "#",
   name: "audits",
   count: 2,
-  enabled: randomInt(2) > 0
+  enabled: true
 };
 
 export const nodes_audits: Privilege[] = [
@@ -18,9 +17,9 @@ export const nodes_audits: Privilege[] = [
     path: "",
     component: "audits/patrols",
     name: "audits",
-    actions: ["create", "modify", "remove"],
+    actions: ["create", "modify", "remove", "enable", "disable"],
     count: 0,
-    enabled: randomInt(2) > 0
+    enabled: true
   },
   {
     id: 33,
@@ -30,7 +29,7 @@ export const nodes_audits: Privilege[] = [
     name: "auditLogs",
     actions: ["remove", "export"],
     count: 0,
-    enabled: randomInt(2) > 0
+    enabled: true
   }
 ];
 
@@ -49,7 +48,7 @@ export const tree_audits: PrivilegeTreeNode[] = [
         meta: {
           path: "",
           component: "audits/patrols",
-          actions: ["create", "modify", "remove"]
+          actions: ["create", "modify", "remove", "enable", "disable"]
         }
       },
       {

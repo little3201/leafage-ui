@@ -1,33 +1,24 @@
-export const shceduleStatus: {
+export const scheduleStatus: {
   [key: string]: "primary" | "positive" | "info" | "warning" | "negative";
 } = {
   PENDING: "info",
   RUNNING: "primary",
-  SUCCESS: "positive",
+  SUCCEED: "positive",
   FAILED: "negative",
   CANCELED: "warning"
 };
 
-export const userStatus: {
-  [key: string]: "primary" | "positive" | "info" | "warning" | "negative";
-} = {
-  ACTIVE: "positive",
-  LOCKED: "primary",
-  EXPIRED: "info",
-  CREDENTIALS_EXPIRED: "warning",
-  DISABLED: "negative"
-};
-
-export const schemaStatus: { [key: string]: "primary" | "success" | "info" } = {
-  DRAFT: "primary",
-  PUBLISHED: "success",
-  ARCHIVED: "info"
-};
+export const schemaStatus: { [key: string]: "primary" | "positive" | "info" } =
+  {
+    DRAFT: "primary",
+    PUBLISHED: "positive",
+    ARCHIVED: "info"
+  };
 
 export const messageStatus: {
-  [key: string]: "primary" | "success" | "warning";
+  [key: string]: "primary" | "positive" | "warning";
 } = {
   DRAFT: "primary",
-  PUBLISHED: "success",
+  PUBLISHED: "positive",
   REVOKED: "warning"
 };

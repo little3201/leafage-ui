@@ -42,6 +42,43 @@
       </q-card>
     </q-dialog>
 
+    <q-dialog v-model="authorizeVisible" persistent>
+      <q-card class="full-width" style="max-width: 60em">
+        <q-card-section>
+          <div class="text-h6">{{ $t("action.authorize") }}</div>
+        </q-card-section>
+
+        <q-card-section>
+          <AuthorizeConfig
+            ref="authorizeRef"
+            :target-id="form.id"
+            :selected="authorities"
+          />
+        </q-card-section>
+
+        <q-separator />
+
+        <q-card-actions align="right">
+          <q-btn
+            title="cancel"
+            type="reset"
+            unelevated
+            :label="$t('action.cancel')"
+            v-close-popup
+          />
+          <q-btn
+            title="submit"
+            type="submit"
+            flat
+            :loading="authorizeLoading"
+            :label="$t('action.submit')"
+            color="primary"
+            @click="onAuthorizeSubmit"
+          />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
+
     <div class="row q-gutter-md">
       <div class="col-2">
         <q-card flat>
@@ -65,9 +102,8 @@
           :rows="rows"
           :columns="columns"
           row-key="id"
-          :pagination="pagination"
+          v-model:pagination="pagination"
           :loading="loading"
-          :filter="filter"
           binary-state-sort
           @request="onRequest"
           class="full-width col"
@@ -100,6 +136,7 @@
           </template>
           <template v-slot:top-right>
             <q-btn
+              v-if="hasAction($route.name, 'create')"
               title="create"
               round
               padding="xs"
@@ -110,6 +147,7 @@
               @click="saveRow()"
             />
             <q-btn
+              v-if="hasAction($route.name, 'import')"
               title="import"
               round
               padding="xs"
@@ -121,6 +159,7 @@
               @click="importRow"
             />
             <q-btn
+              v-if="hasAction($route.name, 'export')"
               title="export"
               round
               padding="xs"
@@ -133,7 +172,9 @@
 
           <template v-slot:header="props">
             <q-tr :props="props">
-              <q-th auto-width />
+              <q-th auto-width>
+                <q-checkbox dense color="primary" v-model="props.selected" />
+              </q-th>
               <q-th v-for="col in props.cols" :key="col.name" :props="props">
                 {{ $t(`label.${col.label}`) }}
               </q-th>
@@ -192,44 +233,102 @@
           </template>
           <template v-slot:body-cell-enabled="props">
             <q-td :props="props">
-              <q-toggle
-                v-model="props.row.enabled"
-                @update:model-value="enableRow(props.row.id)"
-                size="sm"
-                color="positive"
+              <q-badge
+                :color="props.row.enabled ? 'positive' : 'negative'"
+                rounded
+                class="q-mr-xs"
               />
+              {{ props.row.enabled ? $t("label.yes") : $t("label.no") }}
             </q-td>
           </template>
           <template v-slot:body-cell-id="props">
             <q-td :props="props">
               <q-btn
+                v-if="hasAction($route.name, 'modify')"
                 title="modify"
                 padding="xs"
                 flat
                 round
                 color="primary"
                 :icon="actionIcon('modify')"
-                @click="saveRow(props.row.id)"
+                @click="saveRow(props.row)"
               />
               <q-btn
-                title="relation"
-                padding="xs"
-                flat
-                round
-                color="positive"
-                :icon="actionIcon('relation')"
-                @click="relationRow(props.row.id)"
-                class="q-mx-sm"
-              />
-              <q-btn
+                v-if="hasAction($route.name, 'remove')"
                 title="remove"
                 padding="xs"
                 flat
                 round
                 color="negative"
                 :icon="actionIcon('remove')"
-                @click="removeRow(props.row.id)"
+                @click="removeRow(props.row.id, props.row.name)"
+                class="q-mx-sm"
               />
+              <q-btn
+                title="more"
+                padding="xs"
+                flat
+                round
+                dropdown-icon="none"
+                color="primary"
+                :icon="actionIcon('more')"
+              >
+                <q-menu anchor="bottom right" self="top right">
+                  <q-list dense>
+                    <q-item
+                      clickable
+                      v-close-popup
+                      v-if="hasAction($route.name, 'role')"
+                    >
+                      <q-item-section>
+                        <q-btn
+                          title="role"
+                          padding="xs"
+                          flat
+                          round
+                          color="positive"
+                          :icon="actionIcon('role')"
+                          @click="relationRow(props.row.id)"
+                        />
+                      </q-item-section>
+                    </q-item>
+
+                    <q-item
+                      clickable
+                      v-close-popup
+                      v-if="hasAction($route.name, 'member')"
+                    >
+                      <q-item-section>
+                        <q-btn
+                          title="member"
+                          padding="xs"
+                          flat
+                          round
+                          color="positive"
+                          :icon="actionIcon('member')"
+                          @click="relationRow(props.row.id)"
+                        />
+                      </q-item-section>
+                    </q-item>
+
+                    <q-item
+                      clickable
+                      v-close-popup
+                      v-if="hasAction($route.name, 'authorize')"
+                    >
+                      <q-btn
+                        title="authorize"
+                        padding="xs"
+                        flat
+                        round
+                        color="negative"
+                        :icon="actionIcon('authorize')"
+                        @click="authorizeRow(props.row.id)"
+                      />
+                    </q-item>
+                  </q-list>
+                </q-menu>
+              </q-btn>
             </q-td>
           </template>
         </q-table>
@@ -256,6 +355,7 @@
               }
             ]"
             :factory="onUpload"
+            @uploaded="onUploaded"
             accept=".csv,.xls,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
           />
         </q-card-section>
@@ -266,28 +366,40 @@
 
 <script setup lang="ts">
 import {
+  authorize,
   createGroup,
   enableGroup,
-  fetchGroup,
   importGroups,
   modifyGroup,
   removeGroup,
   retrieveGroups,
-  retrieveGroupTree
+  retrieveGroupTree,
+  retrieveGroupPrivileges
 } from "@/api/system/groups";
 import { useUserStore } from "@/stores/user";
-import type { Filter, Group, Pagination, User, TreeNode } from "@/types";
-import { exportTable, visibleArray, actionIcon } from "@/utils";
+import type {
+  Filter,
+  Group,
+  Pagination,
+  User,
+  TreeNode,
+  PrivilegeActions
+} from "@/types";
+import { exportTable, visibleArray, actionIcon, hasAction } from "@/utils";
 import type { QTable, QTableColumn, QTableProps } from "quasar";
-import { Notify } from "quasar";
+import { Dialog, Notify } from "quasar";
 import { onMounted, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import AuthorizeConfig from "../privileges/AuthorizeConfig.vue";
 
 const { t } = useI18n();
 const userStore = useUserStore();
 
 const visible = ref<boolean>(false);
 const importVisible = ref<boolean>(false);
+const authorizeVisible = ref<boolean>(false);
+const authorizeLoading = ref<boolean>(false);
+const authorizeRef = ref<InstanceType<typeof AuthorizeConfig>>();
 
 const treeDatas = ref<TreeNode[]>([]);
 const treeSelected = ref<string>("");
@@ -303,8 +415,7 @@ const loading = ref<boolean>(false);
 const initialValues: Group = {
   id: null,
   name: "",
-  superiorId: null,
-  enabled: true
+  superiorId: null
 };
 const form = ref<Group>({ ...initialValues });
 
@@ -317,12 +428,12 @@ const pagination = ref({
 });
 
 const selected = ref([]);
+const authorities = ref<Array<PrivilegeActions>>([]);
 
 const columns: QTableColumn<Group>[] = [
   { name: "name", label: "name", align: "left", field: "name", sortable: true },
   { name: "members", label: "members", align: "center", field: "members" },
-  { name: "enabled", label: "enabled", align: "center", field: "enabled" },
-  { name: "id", label: "actions", field: "id" }
+  { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
 onMounted(async () => {
@@ -337,9 +448,8 @@ async function requestTree() {
   try {
     const res = await retrieveGroupTree();
     treeDatas.value = res.data;
-  } catch (error) {
+  } catch {
     treeDatas.value = [];
-    throw error;
   }
 }
 
@@ -369,12 +479,10 @@ async function onRequest(
     pagination.value.descending = descending;
 
     rows.value = res.data.content;
-    pagination.value.rowsNumber = res.data.totalElements;
-  } catch (error) {
+    pagination.value.rowsNumber = res.data.page.totalElements;
+  } catch {
     rows.value = [];
     pagination.value.rowsNumber = 0;
-
-    throw error;
   } finally {
     loading.value = false;
   }
@@ -394,39 +502,106 @@ function relationRow(id: number) {
 }
 
 async function enableRow(id: number) {
-  await enableGroup(id);
-  refresh();
+  try {
+    await enableGroup(id);
+    refresh();
+    Notify.create({
+      message: t("message.success", { action: t("action.enable") }),
+      type: "positive"
+    });
+  } catch {
+    Notify.create({
+      message: t("message.error", { action: t("action.enable") }),
+      type: "negative"
+    });
+  }
 }
 
-async function saveRow(id?: number) {
-  form.value = { ...initialValues };
-  // You can populate the form with existing user data based on the id
-  if (id) {
-    try {
-      const res = await fetchGroup(id);
-      form.value = res.data;
-    } catch (error) {
-      form.value = { ...initialValues };
-      throw error;
-    }
-  }
+function saveRow(row?: Group) {
+  form.value = row ? { ...row } : { ...initialValues };
+
   visible.value = true;
 }
 
-async function removeRow(id: number) {
+function removeRow(id: number, name: string) {
+  Dialog.create({
+    title: t("action.remove"),
+    message: t("tips.removeWarning", { module: t("page.groups"), data: name }),
+    html: true,
+    cancel: {
+      label: t("action.cancel"),
+      flat: true,
+      color: "primary"
+    },
+    ok: {
+      label: t("tips.removeButtonText"),
+      flat: true,
+      color: "negative"
+    },
+    persistent: true
+  }).onOk(async () => {
+    if (id === null) {
+      return;
+    }
+
+    try {
+      await removeGroup(id);
+      refresh();
+      Notify.create({
+        message: t("message.success", { action: t("action.remove") }),
+        type: "positive"
+      });
+    } catch {
+      Notify.create({
+        message: t("message.error", { action: t("action.remove") }),
+        type: "negative"
+      });
+    }
+  });
+}
+
+/**
+ * 认证弹出框
+ * @param id 主键
+ */
+async function authorizeRow(id: number) {
+  authorities.value = [];
+  form.value.id = id;
+
   try {
-    await removeGroup(id);
-    refresh();
+    const res = await retrieveGroupPrivileges(id);
+    authorities.value = res.data;
+  } catch {
+    authorities.value = [];
+  }
+
+  authorizeVisible.value = true;
+}
+
+/**
+ * 授权提交
+ */
+async function onAuthorizeSubmit() {
+  if (!form.value.id) return;
+
+  const authorities = authorizeRef.value?.checkedAuthorities();
+  if (!authorities) return;
+
+  authorizeLoading.value = true;
+  try {
+    await authorize(form.value.id, authorities);
+    authorizeVisible.value = false;
     Notify.create({
-      message: t("message.success", { action: t("action.remove") }),
+      message: t("message.success", { action: t("action.authorize") }),
       type: "positive"
     });
-  } catch (error) {
+  } catch {
     Notify.create({
-      message: t("message.error", { action: t("action.remove") }),
+      message: t("message.error", { action: t("action.authorize") }),
       type: "negative"
     });
-    throw error;
+  } finally {
+    authorizeLoading.value = false;
   }
 }
 
@@ -446,15 +621,23 @@ async function onSubmit() {
     });
 
     refresh();
-  } catch (error) {
+  } catch {
     Notify.create({
       message: t("message.error", {
         action: form.value.id ? t("action.modify") : t("action.create")
       }),
       type: "negative"
     });
-    throw error;
   }
+}
+
+function onUploaded() {
+  importVisible.value = false;
+  refresh();
+  Notify.create({
+    message: t("message.success", { action: t("action.import") }),
+    type: "positive"
+  });
 }
 
 async function onUpload(files: readonly File[]) {
@@ -463,20 +646,12 @@ async function onUpload(files: readonly File[]) {
   }
   try {
     const res = await importGroups(files[0]);
-    importVisible.value = false;
-    Notify.create({
-      message: t("message.success", { action: t("action.import") }),
-      type: "positive"
-    });
-
-    refresh();
     return res.data;
-  } catch (error) {
+  } catch {
     Notify.create({
       message: t("message.error", { action: t("action.import") }),
       type: "negative"
     });
-    throw error;
   }
 }
 </script>

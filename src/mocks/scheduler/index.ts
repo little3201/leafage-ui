@@ -1,16 +1,21 @@
 import { http, HttpResponse } from "msw";
 import { SERVER_URL } from "@/constants";
 import type { Scheduler } from "@/types";
-import { applyFilters } from "../util";
+import { applyFilters, randomInt } from "../util";
 
 const datas: Scheduler[] = [];
 
 for (let i = 1; i < 28; i++) {
+  const status =
+    ["PENDING", "RUNNING", "SUCCEED", "FAILED", "CANCELED"][randomInt(5)] ||
+    "unknown";
   const row: Scheduler = {
     id: i,
     name: "Name_" + i,
-    task: "Task_" + i,
-    corn: "0 0 0 0 0 0",
+    lastExecuteTime: new Date(Date.now() - randomInt(1000000)),
+    cronExpression: "0 0 0 0 0 0",
+    status: status,
+    nextExecuteTime: new Date(Date.now() + randomInt(1000000)),
     enabled: i % 3 > 0
   };
   datas.push(row);
@@ -41,7 +46,9 @@ export const schedulersHandlers = [
         Number(page) * Number(size),
         (Number(page) + 1) * Number(size)
       ),
-      totalElements: filtered.length
+      page: {
+        totalElements: filtered.length
+      }
     };
 
     return HttpResponse.json(data);

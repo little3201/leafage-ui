@@ -11,7 +11,7 @@
             dense
             flat
             round
-            icon="sym_r_menu"
+            icon="sym_r_dock_to_right"
             @click="miniState = !miniState"
             class="cursor-pointer"
           />
@@ -19,16 +19,17 @@
         <div class="q-mx-md">
           <ThemeToogle />
           <LanguageSelector class="q-mx-sm" />
+          <MessagePanel />
         </div>
         <div class="cursor-pointer">
           <div flat rounded>
             <q-avatar size="md">
               <img
-                :src="`https://vslthblsdjamyfpiclmj.supabase.co/storage/v1/object/public/oss/${userStore.username}.jpg`"
+                :src="`https://cdn.leafage.top/${user?.username}.jpg`"
                 alt="avatar"
               />
             </q-avatar>
-            <span class="q-ml-sm">{{ userStore.username }}</span>
+            <span class="q-ml-sm">{{ user?.username }}</span>
           </div>
           <q-menu :offset="[0, 10]">
             <q-list separator>
@@ -60,7 +61,7 @@
       </q-toolbar>
     </q-header>
 
-    <q-drawer show-if-above :mini="miniState" side="left" :width="240">
+    <q-drawer show-if-above :mini="miniState" :width="200">
       <q-list>
         <q-item exact to="/">
           <q-item-section side>
@@ -112,18 +113,18 @@
 import { useUserStore } from "@/stores/user";
 import { globalIcons } from "@/constants";
 import { ref } from "vue";
+import { storeToRefs } from "pinia";
 import { loadIcon, pageIcon } from "@/utils";
 import { signOut } from "@/api/authentication";
 import EssentialList from "@/components/EssentialList.vue";
 import LanguageSelector from "@/components/LanguageSelector.vue";
 import ThemeToogle from "@/components/ThemeToogle.vue";
+import MessagePanel from "@/components/MessagePanel.vue";
 
 const userStore = useUserStore();
+const { user } = storeToRefs(userStore);
 
 const appTitle = import.meta.env.APP_TITLE;
-const miniState = ref<boolean>(false);
 
-function onDrawerClick() {
-  miniState.value = !miniState.value;
-}
+const miniState = ref<boolean>(false);
 </script>

@@ -6,7 +6,7 @@ import { dealFilters } from "@/utils";
 /**
  * Retrieve rows
  * @param pagination Pagination and sort parameters
- * @param filters Optional filter or sort parameters
+ * @param filter Optional filter or sort parameters
  * @returns Rows data
  */
 export const retrieveFiles = (
@@ -20,12 +20,39 @@ export const retrieveFiles = (
 };
 
 /**
- * Fetch a specific row
+ * Statistics
  * @param id Row ID
  * @returns Row data
  */
-export const fetchFile = (id: number) => {
-  return api.get(`${SERVER_URL.FILE}/${id}`);
+export const statisticsFile = () => {
+  return api.get(`${SERVER_URL.FILE}/statistics`);
+};
+
+/**
+ * Create directory
+ * @param id Row ID
+ * @returns Enable result
+ */
+export const createDirectory = (superiorId: number | null, name: string) => {
+  return api.post(`${SERVER_URL.FILE}`, { superiorId, name });
+};
+
+/**
+ * Enable an existing row
+ * @param id Row ID
+ * @returns Enable result
+ */
+export const enableFile = (id: number) => {
+  return api.patch(`${SERVER_URL.FILE}/${id}/enable`);
+};
+
+/**
+ * Disable an existing row
+ * @param id Row ID
+ * @returns Disable result
+ */
+export const disableFile = (id: number) => {
+  return api.patch(`${SERVER_URL.FILE}/${id}/disable`);
 };
 
 /**
@@ -33,10 +60,8 @@ export const fetchFile = (id: number) => {
  * @param file file
  * @returns Uploaded row
  */
-export const uploadFile = (file: File) => {
-  const formData = new FormData();
-  formData.append("file", file);
-  return api.post(`${SERVER_URL.FILE}/upload`, formData);
+export const uploadFile = (file: File, superiorId?: number | null) => {
+  return api.postForm(`${SERVER_URL.FILE}/upload`, { file, superiorId });
 };
 
 /**
@@ -44,8 +69,8 @@ export const uploadFile = (file: File) => {
  * @param id Row ID
  * @returns data stream
  */
-export const download = (id: number) => {
-  return api.get(`${SERVER_URL.FILE}/${id}/download`);
+export const downloadFile = (id: number) => {
+  return api.get(`${SERVER_URL.FILE}/${id}/download`, { responseType: "blob" });
 };
 
 /**

@@ -1,5 +1,4 @@
 import type { Privilege, PrivilegeTreeNode } from "@/types";
-import { randomInt } from "../../util";
 
 export const root_regions: Privilege = {
   id: 12,
@@ -17,7 +16,7 @@ export const root_regions: Privilege = {
     "disable"
   ],
   count: 0,
-  enabled: randomInt(2) > 0
+  enabled: true
 };
 
 export const nodes_regions: Privilege[] = [];

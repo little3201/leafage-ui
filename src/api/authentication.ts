@@ -4,6 +4,7 @@ import { generateCodeChallenge, generateVerifier } from "@/utils";
 
 const CLIENT_ID = import.meta.env.CLIENT_ID || "";
 const REDIRECT_URI = `${window.location.origin}/callback`;
+const SERVER_BASE_URI = import.meta.env.SERVER_BASE_URI || "";
 
 export async function signIn() {
   const codeVerifier = generateVerifier();
@@ -16,17 +17,26 @@ export async function signIn() {
     client_id: CLIENT_ID,
     redirect_uri: REDIRECT_URI,
     state: state,
-    scope: "openid profile",
+    scope: "openid profile email",
     response_type: "code",
     code_challenge: challenge,
     code_challenge_method: "S256"
   });
 
-  try {
-    const res = await api.get(SERVER_URL.AUTHORIZE, { params });
-    window.location.replace(res.request.responseURL);
-  } catch {
-    window.location.replace("/login");
+  if (import.meta.env.DEV) {
+    try {
+      const res = await api.get(SERVER_URL.AUTHORIZE, {
+        params
+      });
+      window.location.replace(res.request.responseURL);
+    } catch {
+      window.location.replace("/login");
+    }
+  } else {
+    const authorizeUrl = new URL(SERVER_BASE_URI + SERVER_URL.AUTHORIZE);
+    authorizeUrl.search = params.toString();
+
+    window.location.replace(authorizeUrl.toString());
   }
 }
 
@@ -62,10 +72,6 @@ export async function handleCallback() {
   return null;
 }
 
-export function getUserInfo() {
-  return api.get(SERVER_URL.USERINFO);
-}
-
 export async function signOut(idToken: string) {
   const params = new URLSearchParams({
     id_token_hint: idToken,
@@ -73,10 +79,17 @@ export async function signOut(idToken: string) {
     post_logout_redirect_uri: `${window.location.origin}`
   });
 
-  try {
-    const res = await api.post(SERVER_URL.LOGOUT, params);
-    window.location.replace(res.request.responseURL);
-  } catch {
-    window.location.replace("/login");
+  if (import.meta.env.DEV) {
+    try {
+      const res = await api.post(SERVER_URL.LOGOUT, params);
+      window.location.replace(res.request.responseURL);
+    } catch {
+      window.location.replace("/login");
+    }
+  } else {
+    const logoutUrl = new URL(SERVER_BASE_URI + SERVER_URL.LOGOUT);
+    logoutUrl.search = params.toString();
+
+    window.location.replace(logoutUrl.toString());
   }
 }

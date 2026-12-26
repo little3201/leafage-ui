@@ -66,7 +66,6 @@
           row-key="id"
           :loading="loading"
           v-model:pagination="pagination"
-          :filter="filter"
           binary-state-sort
           @request="onRequest"
           class="full-width"
@@ -99,17 +98,19 @@
           </template>
           <template v-slot:top-right>
             <q-btn
+              v-if="hasAction($route.name, 'create')"
               :disabled="!treeSelected"
               title="create"
               round
               padding="xs"
               color="primary"
-              class="q-mx-sm"
+              class="q-ml-sm"
               :disable="loading"
               :icon="actionIcon('create')"
               @click="saveRow()"
             />
             <q-btn
+              v-if="hasAction($route.name, 'import')"
               title="import"
               round
               padding="xs"
@@ -121,6 +122,7 @@
               @click="importRow"
             />
             <q-btn
+              v-if="hasAction($route.name, 'export')"
               title="export"
               round
               padding="xs"
@@ -142,24 +144,59 @@
           <template v-slot:body="props">
             <q-tr :props="props">
               <q-td v-for="col in props.cols" :key="col.name">
-                <div v-if="col.name === 'id'" class="text-right">
+                <div v-if="col.name === 'id'" class="text-center">
                   <q-btn
+                    v-if="hasAction($route.name, 'modify')"
                     title="modify"
                     padding="xs"
                     flat
                     round
                     color="primary"
                     :icon="actionIcon('modify')"
-                    @click="saveRow(col.value)"
+                    @click="saveRow(props.row)"
+                  />
+                  <q-btn
+                    v-if="
+                      props.row.superiorId && hasAction($route.name, 'remove')
+                    "
+                    title="remove"
+                    padding="xs"
+                    flat
+                    round
+                    color="negative"
+                    :icon="actionIcon('remove')"
+                    @click="saveRow(props.row)"
+                  />
+                  <q-btn
+                    v-if="
+                      props.row.enabled && hasAction($route.name, 'disable')
+                    "
+                    title="disable"
+                    padding="xs"
+                    flat
+                    round
+                    color="warning"
+                    :icon="actionIcon('disable')"
+                    @click="disableRow(props.row.id)"
+                  />
+                  <q-btn
+                    v-else-if="hasAction($route.name, 'enable')"
+                    title="enable"
+                    padding="xs"
+                    flat
+                    round
+                    color="positive"
+                    :icon="actionIcon('enable')"
+                    @click="enableRow(props.row.id)"
                   />
                 </div>
                 <div v-else-if="col.name === 'enabled'" class="text-center">
-                  <q-toggle
-                    v-model="props.row.enabled"
-                    @update:model-value="enableRow(props.row.id)"
-                    size="sm"
-                    color="positive"
+                  <q-badge
+                    :color="props.row.enabled ? 'positive' : 'negative'"
+                    rounded
+                    class="q-mr-xs"
                   />
+                  {{ props.row.enabled ? $t("label.yes") : $t("label.no") }}
                 </div>
                 <span v-else>{{ col.value }}</span>
               </q-td>
@@ -189,6 +226,7 @@
               }
             ]"
             :factory="onUpload"
+            @uploaded="onUploaded"
             accept=".csv,.xls,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
           />
         </q-card-section>
@@ -201,15 +239,15 @@
 import {
   createDictionary,
   enableDictionary,
-  fetchDictionary,
+  disableDictionary,
   importDictionaries,
   modifyDictionary,
   retrieveDictionaries,
   retrieveDictionarySubset
-} from "@/api/system/dictionaries";
+} from "@/api/dictionaries";
 import { useUserStore } from "@/stores/user";
 import type { Dictionary, Filter, Pagination, TreeNode } from "@/types";
-import { exportTable, actionIcon } from "@/utils";
+import { exportTable, actionIcon, hasAction } from "@/utils";
 import type { QTable, QTableColumn, QTableProps } from "quasar";
 import { Notify } from "quasar";
 import { onMounted, reactive, ref } from "vue";
@@ -251,7 +289,7 @@ const pagination = ref({
 const columns: QTableColumn<Dictionary>[] = [
   { name: "name", label: "name", align: "left", field: "name", sortable: true },
   { name: "enabled", label: "enabled", align: "center", field: "enabled" },
-  { name: "id", label: "actions", field: "id" }
+  { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
 onMounted(async () => {
@@ -264,9 +302,8 @@ onMounted(async () => {
       name: item.name,
       lazy: (item.count ?? 0) > 0
     }));
-  } catch (error) {
+  } catch {
     treeDatas.value = [];
-    throw error;
   }
 });
 
@@ -296,12 +333,10 @@ async function onRequest(
     pagination.value.descending = descending;
 
     rows.value = res.data.content;
-    pagination.value.rowsNumber = res.data.totalElements;
-  } catch (error) {
+    pagination.value.rowsNumber = res.data.page.totalElements;
+  } catch {
     rows.value = [];
     pagination.value.rowsNumber = 0;
-
-    throw error;
   } finally {
     loading.value = false;
   }
@@ -347,21 +382,40 @@ function refresh() {
 }
 
 async function enableRow(id: number) {
-  await enableDictionary(id);
-  refresh();
+  try {
+    await enableDictionary(id);
+    refresh();
+    Notify.create({
+      message: t("message.success", { action: t("action.enable") }),
+      type: "positive"
+    });
+  } catch {
+    Notify.create({
+      message: t("message.error", { action: t("action.enable") }),
+      type: "negative"
+    });
+  }
 }
 
-async function saveRow(id?: number) {
-  form.value = { ...initialValues };
-  if (id) {
-    try {
-      const res = await fetchDictionary(id);
-      form.value = res.data;
-    } catch (error) {
-      form.value = { ...initialValues };
-      throw error;
-    }
+async function disableRow(id: number) {
+  try {
+    await disableDictionary(id);
+    refresh();
+    Notify.create({
+      message: t("message.success", { action: t("action.disable") }),
+      type: "positive"
+    });
+  } catch {
+    Notify.create({
+      message: t("message.error", { action: t("action.disable") }),
+      type: "negative"
+    });
   }
+}
+
+function saveRow(row?: Dictionary) {
+  form.value = row ? { ...row } : { ...initialValues };
+
   visible.value = true;
 }
 
@@ -385,15 +439,23 @@ async function onSubmit() {
     });
 
     refresh();
-  } catch (error) {
+  } catch {
     Notify.create({
       message: t("message.error", {
         action: form.value.id ? t("action.modify") : t("action.create")
       }),
       type: "negative"
     });
-    throw error;
   }
+}
+
+function onUploaded() {
+  importVisible.value = false;
+  refresh();
+  Notify.create({
+    message: t("message.success", { action: t("action.import") }),
+    type: "positive"
+  });
 }
 
 async function onUpload(files: readonly File[]) {
@@ -402,19 +464,12 @@ async function onUpload(files: readonly File[]) {
   }
   try {
     const res = await importDictionaries(files[0]);
-    importVisible.value = false;
-    Notify.create({
-      message: t("message.success", { action: t("action.import") }),
-      type: "positive"
-    });
-    refresh();
     return res.data;
-  } catch (error) {
+  } catch {
     Notify.create({
       message: t("message.error", { action: t("action.import") }),
       type: "negative"
     });
-    throw error;
   }
 }
 </script>

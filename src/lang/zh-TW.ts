@@ -8,6 +8,7 @@ export default {
     template: "模板",
     actions: "操作",
     name: "名稱",
+    code: "編碼",
     id: "主鍵",
     superior: "上級",
     description: "描述",
@@ -44,7 +45,7 @@ export default {
     request: {
       body: "請求體"
     },
-    operator: "操作人",
+    operatedBy: "操作人",
     operatedAt: "操作时间",
     module: "模块",
     sessionId: "会话ID",
@@ -53,6 +54,7 @@ export default {
     status: "狀態",
     statusCode: "狀態碼",
     startTime: "開始時間",
+    lastExecuteTime: "上次執行時間",
     nextExecuteTime: "下次執行時間",
     duration: "耗時",
     response: "響應",
@@ -66,7 +68,7 @@ export default {
     failure: "失敗",
     column: "列",
     areaCode: "區號",
-    postalCode: "郵編",
+    zipCode: "郵編",
     enabled: "是否可用",
     size: "大小",
     length: "長度",
@@ -106,12 +108,14 @@ export default {
     unread: "未读",
     mode: "模式",
     sender: "送出人",
-    receiver: "接收人",
+    targets: "接收對象",
     publishedAt: "發佈時間",
     yes: "是",
     no: "否",
     task: "任務",
-    corn: "Corn表達式"
+    corn: "Corn表達式",
+    directory: "資料夾",
+    message: "例外訊息"
   },
 
   action: {
@@ -158,7 +162,21 @@ export default {
     section: "章節",
     member: "成員",
     publish: "發布",
-    readAll: "全部已读"
+    archive: "歸檔",
+    revoke: "撤銷",
+    read: "讀取",
+    readAll: "全部已读",
+    statistics: "統計",
+    privileges: "查詢權限",
+    addPrivilege: "授權",
+    removePrivilege: "移除授權",
+    members: "查詢成員",
+    addMembers: "新增成員",
+    removeMembers: "移出成員",
+    role: "角色",
+    roles: "查詢角色",
+    addRoles: "新增角色",
+    removeRoles: "移除角色"
   },
 
   page: {
@@ -168,7 +186,7 @@ export default {
     roles: "角色",
     privileges: "權限",
     users: "用戶",
-    dictionaries: "字典",
+    dictionaries: "數據字典",
     regions: "行政區劃",
     faq: "常見問題",
     files: "文件記錄",
@@ -227,18 +245,21 @@ export default {
     fileSizeLimit: "檔案小於 {size}。",
 
     confirm: "是否確定？",
-    removeWarning:
-      "此操作無法撤銷。這將永久移除 <strong>{module}/{data}</strong>。",
+    removeWarning: "此操作無法撤銷。這將永久移除【{module}/{data}】。",
     removeButtonText: "我明白，移除它！",
     disableWarning: "資料停用後，目前資料及關聯資料將無法使用。",
     disableButtonText: "我明白，停用它！",
     clearWarning: "此操作無法撤銷。這將永久移除所有項目。",
     clearButtonText: "我明白，移除所有項目。",
-    publishWarning:
-      "點擊確定後，當前 <strong>{data}</strong> 訊息將立即發布給接收人。",
+    publishWarning: "點擊確定後，當前【{data}】訊息將立即發布。",
     publishButtonText: "我確定，立即發布",
+    revokeWarning:
+      "點擊確定後，當前【{data}】訊息將立即撤銷，已讀訊息無法撤銷。",
+    revokeButtonText: "我確定，立即撤銷",
+    revokeTimeoutText: "消息發佈時間已超過30分鐘，無法撤銷。",
     welcome: "嗨！歡迎回來",
     subtitle: "請填寫您的帳號和密碼，讓我們繼續探索",
-    forgotPassword: "忘記密碼 ？"
+    forgotPassword: "忘記密碼 ？",
+    authorizeHint: "選中選單即表示擁有查看權限，其他操作權限需要進行配置。"
   }
 };

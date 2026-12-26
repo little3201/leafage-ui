@@ -90,7 +90,6 @@
           row-key="id"
           v-model:pagination="pagination"
           :loading="loading"
-          :filter="filter"
           binary-state-sort
           @request="onRequest"
           class="full-width"
@@ -123,6 +122,7 @@
           </template>
           <template v-slot:top-right>
             <q-btn
+              v-if="hasAction($route.name, 'create')"
               title="create"
               round
               padding="xs"
@@ -133,6 +133,7 @@
               @click="saveRow()"
             />
             <q-btn
+              v-if="hasAction($route.name, 'import')"
               title="import"
               round
               padding="xs"
@@ -144,6 +145,7 @@
               @click="importRow"
             />
             <q-btn
+              v-if="hasAction($route.name, 'export')"
               title="export"
               round
               padding="xs"
@@ -156,6 +158,9 @@
 
           <template v-slot:header="props">
             <q-tr :props="props">
+              <q-th auto-width>
+                <q-checkbox dense color="primary" v-model="props.selected" />
+              </q-th>
               <q-th v-for="col in props.cols" :key="col.name" :props="props">
                 {{ $t(`label.${col.label}`) }}
               </q-th>
@@ -164,35 +169,62 @@
 
           <template v-slot:body="props">
             <q-tr :props="props">
+              <q-td auto-width>
+                <q-checkbox dense color="primary" v-model="props.selected" />
+              </q-td>
               <q-td v-for="col in props.cols" :key="col.name">
-                <div v-if="col.name === 'id'" class="text-right">
+                <div v-if="col.name === 'id'" class="text-center">
                   <q-btn
+                    v-if="hasAction($route.name, 'modify')"
                     title="modify"
                     padding="xs"
                     flat
                     round
                     color="primary"
                     :icon="actionIcon('modify')"
-                    @click="saveRow(props.row.id)"
+                    @click="saveRow(props.row)"
                   />
                   <q-btn
+                    v-if="hasAction($route.name, 'remove')"
                     title="remove"
                     padding="xs"
                     flat
                     round
                     color="negative"
                     :icon="actionIcon('remove')"
-                    @click="removeRow(props.row.id)"
-                    class="q-mt-none q-ml-sm"
+                    @click="removeRow(props.row.id, props.row.name)"
+                    class="q-mx-sm"
+                  />
+                  <q-btn
+                    v-if="
+                      props.row.enabled && hasAction($route.name, 'disable')
+                    "
+                    title="disable"
+                    padding="xs"
+                    flat
+                    round
+                    color="warning"
+                    :icon="actionIcon('disable')"
+                    @click="disableRow(props.row.id)"
+                  />
+                  <q-btn
+                    v-else-if="hasAction($route.name, 'enable')"
+                    title="enable"
+                    padding="xs"
+                    flat
+                    round
+                    color="positive"
+                    :icon="actionIcon('enable')"
+                    @click="enableRow(props.row.id)"
                   />
                 </div>
                 <div v-else-if="col.name === 'enabled'" class="text-center">
-                  <q-toggle
-                    v-model="props.row.enabled"
-                    @update:model-value="enableRow(props.row.id)"
-                    size="sm"
-                    color="positive"
+                  <q-badge
+                    :color="props.row.enabled ? 'positive' : 'negative'"
+                    rounded
+                    class="q-mr-xs"
                   />
+                  {{ props.row.enabled ? $t("label.yes") : $t("label.no") }}
                 </div>
                 <span v-else>{{ col.value }}</span>
               </q-td>
@@ -222,6 +254,7 @@
               }
             ]"
             :factory="onUpload"
+            @uploaded="onUploaded"
             accept=".csv,.xls,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
           />
         </q-card-section>
@@ -234,7 +267,7 @@
 import {
   createRegion,
   enableRegion,
-  fetchRegion,
+  disableRegion,
   importRegions,
   modifyRegion,
   removeRegion,
@@ -243,9 +276,9 @@ import {
 } from "@/api/regions";
 import { useUserStore } from "@/stores/user";
 import type { Filter, Pagination, Region, TreeNode } from "@/types";
-import { exportTable, actionIcon } from "@/utils";
+import { exportTable, actionIcon, hasAction } from "@/utils";
 import type { QTable, QTableColumn, QTableProps } from "quasar";
-import { Notify } from "quasar";
+import { Dialog, Notify } from "quasar";
 import { onMounted, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -300,7 +333,7 @@ const columns: QTableColumn<Region>[] = [
     sortable: true
   },
   { name: "enabled", label: "enabled", align: "center", field: "enabled" },
-  { name: "id", label: "actions", field: "id" }
+  { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
 onMounted(async () => {
@@ -313,9 +346,8 @@ onMounted(async () => {
       name: item.name,
       lazy: (item.count ?? 0) > 0
     }));
-  } catch (error) {
+  } catch {
     treeDatas.value = [];
-    throw error;
   }
 });
 
@@ -345,12 +377,10 @@ async function onRequest(
     pagination.value.descending = descending;
 
     rows.value = res.data.content;
-    pagination.value.rowsNumber = res.data.totalElements;
-  } catch (error) {
+    pagination.value.rowsNumber = res.data.page.totalElements;
+  } catch {
     rows.value = [];
     pagination.value.rowsNumber = 0;
-
-    throw error;
   } finally {
     loading.value = false;
   }
@@ -397,40 +427,78 @@ function refresh() {
 }
 
 async function enableRow(id: number) {
-  await enableRegion(id);
-  refresh();
+  try {
+    await enableRegion(id);
+    refresh();
+    Notify.create({
+      message: t("message.success", { action: t("action.enable") }),
+      type: "positive"
+    });
+  } catch {
+    Notify.create({
+      message: t("message.error", { action: t("action.enable") }),
+      type: "negative"
+    });
+  }
 }
 
-async function saveRow(id?: number) {
-  form.value = { ...initialValues };
-  // You can populate the form with existing user data based on the id
+async function disableRow(id: number) {
   try {
-    if (id) {
-      const res = await fetchRegion(id);
-      form.value = res.data;
-    }
-  } catch (error) {
-    form.value = { ...initialValues };
-    throw error;
+    await disableRegion(id);
+    refresh();
+    Notify.create({
+      message: t("message.success", { action: t("action.disable") }),
+      type: "positive"
+    });
+  } catch {
+    Notify.create({
+      message: t("message.error", { action: t("action.disable") }),
+      type: "negative"
+    });
   }
+}
+
+function saveRow(row?: Region) {
+  form.value = row ? { ...row } : { ...initialValues };
+
   visible.value = true;
 }
 
-async function removeRow(id: number) {
-  try {
-    await removeRegion(id);
-    refresh();
-    Notify.create({
-      message: t("message.success", { action: t("action.remove") }),
-      type: "positive"
-    });
-  } catch (error) {
-    Notify.create({
-      message: t("message.error", { action: t("action.remove") }),
-      type: "negative"
-    });
-    throw error;
-  }
+function removeRow(id: number, name: string) {
+  Dialog.create({
+    title: t("action.remove"),
+    message: t("tips.removeWarning", { module: t("page.regions"), data: name }),
+    html: true,
+    cancel: {
+      label: t("action.cancel"),
+      flat: true,
+      color: "primary"
+    },
+    ok: {
+      label: t("tips.removeButtonText"),
+      flat: true,
+      color: "negative"
+    },
+    persistent: true
+  }).onOk(async () => {
+    if (id === null) {
+      return;
+    }
+
+    try {
+      await removeRegion(id);
+      refresh();
+      Notify.create({
+        message: t("message.success", { action: t("action.remove") }),
+        type: "positive"
+      });
+    } catch {
+      Notify.create({
+        message: t("message.error", { action: t("action.remove") }),
+        type: "negative"
+      });
+    }
+  });
 }
 
 async function onSubmit() {
@@ -453,15 +521,23 @@ async function onSubmit() {
     });
 
     refresh();
-  } catch (error) {
+  } catch {
     Notify.create({
       message: t("message.error", {
         action: form.value.id ? t("action.modify") : t("action.create")
       }),
       type: "negative"
     });
-    throw error;
   }
+}
+
+function onUploaded() {
+  importVisible.value = false;
+  refresh();
+  Notify.create({
+    message: t("message.success", { action: t("action.import") }),
+    type: "positive"
+  });
 }
 
 async function onUpload(files: readonly File[]) {
@@ -470,20 +546,12 @@ async function onUpload(files: readonly File[]) {
   }
   try {
     const res = await importRegions(files[0]);
-    importVisible.value = false;
-    Notify.create({
-      message: t("message.success", { action: t("action.import") }),
-      type: "positive"
-    });
-
-    refresh();
     return res.data;
-  } catch (error) {
+  } catch {
     Notify.create({
       message: t("message.error", { action: t("action.import") }),
       type: "negative"
     });
-    throw error;
   }
 }
 </script>

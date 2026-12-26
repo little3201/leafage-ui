@@ -7,6 +7,18 @@ import type {
   InternalAxiosRequestConfig
 } from "axios";
 import axios from "axios";
+import { useUserStore } from "@/stores/user";
+
+// declare module
+declare module "axios" {
+  export interface AxiosRequestConfig {
+    skipAuthRedirect?: boolean;
+  }
+
+  export interface InternalAxiosRequestConfig {
+    skipAuthRedirect?: boolean;
+  }
+}
 
 const abortControllerMap = new Map<string, AbortController>();
 
@@ -19,6 +31,12 @@ const api: AxiosInstance = axios.create({
 export default defineBoot(() => {
   api.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
+      // 从 Pinia 获取 Access Token
+      const authStore = useUserStore();
+
+      if (authStore.accessToken) {
+        config.headers.Authorization = `Bearer ${authStore.accessToken}`;
+      }
       const uniqueKey = generateUniqueKey(config);
       const previousController = abortControllerMap.get(uniqueKey);
       if (previousController) {
@@ -53,6 +71,13 @@ export default defineBoot(() => {
 
       if (error.response?.status === 401) {
         cancelAllRequest();
+        if (
+          error.config?.url?.includes("/userinfo") ||
+          error.config?.skipAuthRedirect
+        ) {
+          return Promise.reject(error);
+        }
+
         await signIn();
       }
       return Promise.reject(error);

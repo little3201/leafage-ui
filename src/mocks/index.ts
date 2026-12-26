@@ -20,10 +20,11 @@ import { operationLogsHandlers } from "./logs/operation-logs";
 import { schedulersHandlers } from "./scheduler";
 import { schedulerLogsHandlers } from "./scheduler/logs";
 import { regionsHandlers } from "./regions";
-import { dictionariesHandlers } from "./system/dictionaries";
+import { dictionariesHandlers } from "./dictionaries";
 import { groupsHandlers } from "./system/groups";
 import { privilegesHandlers } from "./system/privileges";
 import { usersHandlers } from "./system/users";
+import { rolesHandlers } from "./system/roles";
 
 export const handlers = [
   ...accessLogsHandlers,
@@ -51,5 +52,6 @@ export const handlers = [
   ...usersHandlers,
   ...archivesHandlers,
   ...reportsHandlers,
-  ...templatesHandlers
+  ...templatesHandlers,
+  ...rolesHandlers
 ];
