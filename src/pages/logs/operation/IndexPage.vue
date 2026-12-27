@@ -150,7 +150,7 @@
             no-caps
             padding="none"
             color="primary"
-            @click="showRow(props.row.id)"
+            @click="showRow(props.row)"
           >
             {{ props.row.module }}
           </q-btn>

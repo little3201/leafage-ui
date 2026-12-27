@@ -142,7 +142,7 @@
             rounded
             no-caps
             color="primary"
-            @click="showRow(props.row.id)"
+            @click="showRow(props.row)"
           >
             {{ props.row.name }}
           </q-btn>
