@@ -9,58 +9,38 @@
         </q-card-section>
 
         <q-card-section>
-          <div class="row q-gutter-md">
-            <p
-              ><strong>{{ $t("label.title") }}</strong
-              >{{ form.title }}</p
-            >
-            <p
-              ><strong>{{ $t("label.scope") }}</strong
-              >{{ form.scope }}</p
-            >
-            <p>
-              <strong>{{ $t("label.status") }}</strong>
-              <q-chip
-                size="sm"
-                :color="form.status === 'SUCCEED' ? 'positive' : 'negative'"
-                text-color="white"
-              >
-                {{ form.status }}
-              </q-chip>
-            </p>
-          </div>
+          <q-input
+            outlined
+            dense
+            v-model="form.title"
+            :label="$t('label.title')"
+            lazy-rules
+            :rules="[
+              val => (val && val.length > 0) || $t('placeholder.inputText')
+            ]"
+          />
 
-          <div class="q-gutter-md">
-            <p
-              ><strong>{{ $t("label.type") }}</strong>
-              {{ form.type }}
-            </p>
-            <p
-              ><strong>{{ $t("label.targets") }}</strong>
-              {{ form.targets }}
-            </p>
-            <p
-              ><strong>{{ $t("label.status") }}</strong>
-              {{ form.status }}
-            </p>
-          </div>
+          <q-input
+            outlined
+            dense
+            v-model="form.type"
+            :label="$t('label.title')"
+            lazy-rules
+            :rules="[
+              val => (val && val.length > 0) || $t('placeholder.inputText')
+            ]"
+          />
 
-          <div class="row q-gutter-md">
-            <p
-              ><strong>{{ $t("label.body") }}</strong>
-              {{ form.body }}
-            </p>
-            <p
-              ><strong>{{ $t("label.sender") }}</strong>
-              {{ form.sender }}
-            </p>
-          </div>
-          <div class="row q-gutter-md">
-            <p
-              ><strong>{{ $t("label.publishedAt") }}</strong>
-              {{ form.publishedAt }}
-            </p>
-          </div>
+          <q-input
+            outlined
+            dense
+            v-model="form.scope"
+            :label="$t('label.scope')"
+            lazy-rules
+            :rules="[
+              val => (val && val.length > 0) || $t('placeholder.inputText')
+            ]"
+          />
         </q-card-section>
       </q-card>
     </q-dialog>
@@ -107,24 +87,15 @@
       </template>
       <template v-slot:top-right>
         <q-btn
-          v-if="hasAction($route.name, 'clear')"
-          title="clear"
+          v-if="hasAction($route.name, 'create')"
+          title="create"
           round
           padding="xs"
-          flat
-          color="negative"
-          class="q-mx-sm"
-          :icon="actionIcon('clear')"
-        />
-        <q-btn
-          v-if="hasAction($route.name, 'export')"
-          title="export"
-          round
-          padding="xs"
-          flat
           color="primary"
-          :icon="actionIcon('export')"
-          @click="exportTable(columns, rows)"
+          class="q-ml-sm"
+          :disable="loading"
+          :icon="actionIcon('create')"
+          @click="saveRow()"
         />
       </template>
 
@@ -265,7 +236,7 @@
 import { removeMessage, retrieveMessages } from "@/api/messages";
 import type { Filter, Message, MessageTarget, Pagination } from "@/types";
 import { messageStatus, messageScopeTypes } from "@/constants";
-import { exportTable, actionIcon, hasAction, visibleArray } from "@/utils";
+import { actionIcon, hasAction, visibleArray } from "@/utils";
 import type { QTable, QTableColumn, QTableProps } from "quasar";
 import { Dialog, Notify, date } from "quasar";
 import { onMounted, reactive, ref } from "vue";
@@ -361,7 +332,7 @@ async function showRow(row: Message) {
   visible.value = true;
 }
 
-function saveRow(row: Message) {
+function saveRow(row?: Message) {
   form.value = row ? { ...row } : { ...initialValues };
 
   visible.value = true;

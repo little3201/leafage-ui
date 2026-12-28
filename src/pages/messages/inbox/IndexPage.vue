@@ -212,6 +212,11 @@ async function onRequest(_: number, done: (stop?: boolean) => void) {
   try {
     const res = await retrieveMessageInboxs(params, filter);
 
+    if (res.data.content.length === 0) {
+      done(true); // 停止后续请求
+      return;
+    }
+
     const sortedRows = [...res.data.content].sort(
       (a: MessageInbox, b: MessageInbox) =>
         date.getDateDiff(
