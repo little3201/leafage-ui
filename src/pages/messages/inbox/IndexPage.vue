@@ -6,7 +6,8 @@ import type {
   ElEmpty,
   ElRadioButton,
   ElRadioGroup,
-  ElScrollbar
+  ElScrollbar,
+  ScrollbarDirection
 } from "element-plus";
 import { dayjs } from "element-plus";
 import {
@@ -22,7 +23,10 @@ import { useRoute, useRouter } from "vue-router";
 
 const route = useRoute();
 const router = useRouter();
+
 const loading = ref<boolean>(false);
+const hasMore = ref<boolean>(true);
+
 const datas = ref<Array<MessageInbox>>([]);
 const total = ref<number>(0);
 const pagination = reactive<Pagination>({
@@ -59,51 +63,55 @@ watch(
   async newVal => {
     if (newVal) {
       const res = await fetchMessage(Number(newVal));
-      readRow(res.data, false);
+      row.value = { ...res.data };
     }
-  }
+  },
+  { immediate: true }
 );
 
-onMounted(async () => {
-  await load();
+onMounted(() => {
+  refreshRows();
 });
 
 /**
  * 加载列表
  */
 async function load() {
+  if (loading.value || !hasMore.value) return;
+
   loading.value = true;
 
   try {
     const res = await retrieveMessageInboxs(pagination, filter);
+
     const sortedRows = [...res.data.content].sort(
       (a: MessageInbox, b: MessageInbox) =>
         dayjs(b.message.publishedAt).diff(dayjs(a.message.publishedAt))
     );
+
+    datas.value.push(...sortedRows);
     total.value = res.data.page.totalElements;
 
-    const messageId = route.query.messageId;
-    if (messageId) {
-      const target = datas.value.find(
-        item => item.message.id === Number(messageId)
-      );
+    hasMore.value = datas.value.length < total.value;
 
-      if (target) {
-        await readRow(target.message, false);
-      }
-    } else if (row.value.id) {
-      row.value = { ...row.value };
-    } else if (sortedRows.length > 0 && sortedRows[0]?.message) {
-      row.value = sortedRows[0]?.message;
+    // 下一页
+    pagination.page++;
+
+    if (!route.query.messageId && !row.value.id && datas.value.length > 0) {
+      row.value = { ...datas.value[0].message };
     }
-    datas.value = sortedRows;
   } catch {
-    datas.value = [];
-    total.value = 0;
+    // 请求失败，不清空已有数据
   } finally {
     loading.value = false;
   }
 }
+
+const loadMore = (direction: ScrollbarDirection) => {
+  if (direction === "bottom") {
+    load();
+  }
+};
 
 /**
  * read
@@ -113,7 +121,7 @@ async function readRow(data: MessageInbox, clearQuery = true) {
   row.value = { ...data.message };
   if (data.id && data.status === "UNREAD") {
     await readMessageInbox(data.id);
-    await load();
+    data.status = "READ";
   }
   if (clearQuery && route.query.messageId) {
     router.replace({
@@ -127,14 +135,25 @@ async function readRow(data: MessageInbox, clearQuery = true) {
  */
 async function readRows() {
   await readAllMessageInbox();
-  await load();
+  refreshRows();
 }
 
-async function onRadioChange(value: string) {
+function onRadioChange(value: string) {
   status.value = value;
   if (filter.status) {
     filter.status.value = value;
   }
+  refreshRows();
+}
+/**
+ * 重置分页并重新加载
+ */
+async function refreshRows() {
+  pagination.page = 1;
+  datas.value = [];
+  total.value = 0;
+  hasMore.value = true;
+
   await load();
 }
 </script>
@@ -164,13 +183,14 @@ async function onRadioChange(value: string) {
           </ElButton>
         </div>
 
-        <ElScrollbar height="calc(100vh - 296px)">
+        <ElScrollbar height="calc(100vh - 296px)" @end-reached="loadMore">
           <ul
             v-if="filteredRows && filteredRows.length > 0"
             class="list-none p-0 my-0! space-y-2"
           >
             <li
-              v-for="data in filteredRows"
+              v-for="(data, index) in filteredRows"
+              :key="index"
               @click="readRow(data)"
               class="border border-(--el-border-color) rounded-(--el-border-radius-base) px-4 hover:bg-(--el-fill-color) cursor-pointer"
             >
@@ -190,7 +210,7 @@ async function onRadioChange(value: string) {
 
     <ElCol :span="18" :xl="20">
       <ElCard style="height: stretch">
-        <div v-if="row">
+        <div v-if="row.id">
           <h2>
             {{ row.title }} <ElTag>{{ row.type }}</ElTag>
           </h2>

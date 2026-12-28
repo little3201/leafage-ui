@@ -1,17 +1,26 @@
 <script setup lang="ts">
 import { dayjs, ElButton } from "element-plus";
 import { Icon } from "@iconify/vue";
-import { ref, onMounted } from "vue";
+import { ref, onMounted, reactive } from "vue";
 import { globalIcons } from "@/constants";
 import { loadIcon } from "@/utils";
-import type { Message, MessageInbox, Filter } from "@/types";
+import type { Message, MessageInbox, Filter, Pagination } from "@/types";
 import {
   retrieveMessageInboxs,
-  readMessageInbox,
   readAllMessageInbox
 } from "@/api/messages/inbox";
 
 const messages = ref<Array<Message>>([]);
+
+const pagination = reactive<Pagination>({
+  page: 1,
+  size: 5,
+  descending: true
+});
+
+const filter: Filter<MessageInbox> = {
+  status: { op: "eq", value: "UNREAD" }
+};
 
 onMounted(async () => {
   await load();
@@ -21,13 +30,9 @@ onMounted(async () => {
  * 加载列表
  */
 async function load() {
-  const filter: Filter<MessageInbox> = {
-    status: { op: "eq", value: "UNREAD" }
-  };
-
   try {
-    const res = await retrieveMessageInboxs({ page: 1, size: 5 }, filter);
-    messages.value = res.data.content
+    const res = await retrieveMessageInboxs(pagination, filter);
+    messages.value = [...res.data.content]
       .sort((a: Message, b: Message) =>
         dayjs(b.publishedAt).diff(dayjs(a.publishedAt))
       )
@@ -99,9 +104,9 @@ async function readRows() {
       </ElScrollbar>
 
       <div class="mt-3">
-        <ElButton class="w-full" @click="$router.push('/messages/inbox')"
-          >查看所有</ElButton
-        >
+        <ElButton class="w-full" @click="$router.push('/messages/inbox')">
+          查看所有
+        </ElButton>
       </div>
     </div>
   </ElPopover>

@@ -81,7 +81,7 @@ const importLoading = ref<boolean>(false);
 const exportLoading = ref<boolean>(false);
 
 const filter = reactive<Filter<Group>>({
-  superiorId: { op: "null", value: undefined },
+  superiorId: { op: "eq", value: undefined },
   name: { op: "like", value: undefined }
 });
 

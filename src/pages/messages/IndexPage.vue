@@ -46,11 +46,12 @@ const { t } = useI18n();
 const datas = ref<Array<Message>>([]);
 const total = ref<number>(0);
 
-const targetOptions = ref<Array<SelectOptionProps>>([]);
+const targetOptions = ref<Array<{ label: string; value: number }>>([]);
 const targetTree = ref<Array<TreeNode>>([]);
 const typeOptions = ref<Array<Dictionary>>([]);
 
 const visible = ref<boolean>(false);
+const detailsVisible = ref<boolean>(false);
 const loading = ref<boolean>(false);
 const saveLoading = ref<boolean>(false);
 
@@ -154,6 +155,10 @@ const searchTargets = async (value: string) => {
     case "ROLE":
       await loadRoles(value);
       break;
+
+    default:
+      targetOptions.value = [];
+      break;
   }
 };
 
@@ -211,15 +216,37 @@ async function loadRoles(query: string) {
  * 新增、编辑弹出框
  * @param row 数据
  */
-function saveRow(row?: Message) {
-  searchTargets("");
+async function saveRow(row?: Message) {
+  targetOptions.value = [];
+  targetTree.value = [];
+
   if (row) {
-    const targetIds = row.targets
-      ? row.targets.map(target =>
-          typeof target === "number" ? target : target.id
-        )
-      : [];
-    form.value = { ...row, targets: targetIds };
+    const targets = row.targets || [];
+
+    // 提取目标 ID
+    const targetIds = targets.map(target =>
+      typeof target === "number" ? target : target.id
+    );
+
+    // 先准备选项
+    if (row.scope === "USER" || row.scope === "ROLE") {
+      targetOptions.value = targets
+        .filter((target): target is MessageTarget => typeof target !== "number")
+        .map(target => ({
+          label: target.name,
+          value: target.id
+        }));
+    }
+
+    // GROUP 先加载树
+    if (row.scope === "GROUP") {
+      await loadGroups();
+    }
+
+    form.value = {
+      ...row,
+      targets: targetIds
+    };
   } else {
     form.value = { ...initialValues };
   }
@@ -301,6 +328,16 @@ async function revokeRow(row: Message) {
 }
 
 /**
+ * 详情
+ * @param row 数据
+ */
+function showRow(row: Message) {
+  form.value = row ? { ...row } : { ...initialValues };
+
+  detailsVisible.value = true;
+}
+
+/**
  * 删除
  * @param id 主键
  * @param name 名称
@@ -370,6 +407,8 @@ async function onSubmit(formEl: FormInstance) {
  */
 async function onChange(value: string) {
   form.value.targets = [];
+  targetOptions.value = [];
+  targetTree.value = [];
   if (value !== "ALL") {
     searchTargets("");
   }
@@ -409,7 +448,7 @@ async function onChange(value: string) {
           title="create"
           :type="actionTypes['create']"
           plain
-          @click="saveRow"
+          @click="saveRow()"
         >
           <Icon :icon="actionIcon('create')" width="1.25em" height="1.25em" />{{
             $t("action.create")
@@ -427,7 +466,13 @@ async function onChange(value: string) {
     >
       <ElTableColumn type="selection" />
       <ElTableColumn type="index" :label="$t('label.serial')" width="55" />
-      <ElTableColumn prop="title" :label="$t('label.title')" />
+      <ElTableColumn prop="title" :label="$t('label.title')">
+        <template #default="{ row }">
+          <ElButton title="title" type="primary" link @click="showRow(row)">
+            {{ row.title }}
+          </ElButton>
+        </template>
+      </ElTableColumn>
       <ElTableColumn prop="type" :label="$t('label.type')">
         <template #default="{ row }">
           <ElTag>{{ row.type }}</ElTag>
@@ -690,6 +735,77 @@ async function onChange(value: string) {
         {{ $t("action.submit") }}
       </ElButton>
     </template>
+  </ElDialog>
+
+  <!-- detail -->
+  <ElDialog v-model="detailsVisible" :title="$t('action.details')" width="600">
+    <ElDescriptions border label-width="80">
+      <ElDescriptionsItem :label="$t('label.title')" :span="3">
+        {{ form.title }}
+        <ElTag type="primary">
+          {{ form.type }}
+        </ElTag>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem v-if="form.body" :label="$t('label.body')" :span="3">
+        <ElText class="w-110">{{ form.body }}</ElText>
+      </ElDescriptionsItem>
+
+      <ElDescriptionsItem :label="$t('label.scope')">
+        <ElText :type="messageScopeTypes[form.scope]" round>
+          {{ form.scope }}
+        </ElText>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem :label="$t('label.targets')" :span="2">
+        <ElTag
+          effect="plain"
+          v-for="(item, index) in visibleArray<MessageTarget>(
+            form.targets as MessageTarget[],
+            3
+          )"
+          :key="index"
+          :type="messageScopeTypes[form.scope]"
+          class="mr-2"
+        >
+          {{ typeof item === "number" ? item : item.name }}
+        </ElTag>
+        <ElPopover
+          v-if="form.targets && form.targets.length > 3"
+          placement="top-start"
+          trigger="hover"
+        >
+          <template #reference>
+            <ElTag effect="plain" :type="messageScopeTypes[form.scope]">
+              +{{ form.targets.length - 3 }}
+            </ElTag>
+          </template>
+          <ElTag
+            effect="plain"
+            v-for="(item, index) in form.targets.slice(3)"
+            :key="index"
+            :type="messageScopeTypes[form.scope]"
+            class="mb-2 mr-2"
+          >
+            {{ typeof item === "number" ? item : item.name }}
+          </ElTag>
+        </ElPopover>
+      </ElDescriptionsItem>
+
+      <ElDescriptionsItem :label="$t('label.status')">
+        <ElTag
+          :type="form.status ? messageStatus[form.status] : undefined"
+          round
+        >
+          {{ form.status }}</ElTag
+        >
+      </ElDescriptionsItem>
+      <ElDescriptionsItem :label="$t('label.publishedAt')" :span="2">
+        {{
+          form.publishedAt
+            ? dayjs(form.publishedAt).format("YYYY-MM-DD HH:mm")
+            : "-"
+        }}
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </ElDialog>
 </template>
 

@@ -17,15 +17,12 @@ for (let i = 1; i < 18; i++) {
     targets: [],
     status: ["DRAFT", "PUBLISHED", "REVOKED"][random] || "DRAFT",
     body: "This is the message body, Do you know what append with the system, it'is very nice, do you like it?",
-    publishedAt:
-      random === 1
-        ? new Date(new Date().setDate(new Date().getDate() - i))
-        : undefined
+    publishedAt: new Date(Date.now() + randomInt(100000))
   };
   messages.push(row);
 }
 
-for (let i = 1; i < 18; i++) {
+for (let i = 1; i < messages.length; i++) {
   const random = randomInt(2);
   const row: MessageInbox = {
     id: i,

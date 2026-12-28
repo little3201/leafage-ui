@@ -15,14 +15,20 @@ for (let i = 1; i < 6; i++) {
 
 for (let i = 1; i < 18; i++) {
   const random = randomInt(3);
+  const scope = ["ALL", "USER", "GROUP", "ROLE"][randomInt(4)] || "ALL";
   const row: Message = {
     id: i,
     title: "The message title_" + i,
-    scope: ["ALL", "USER", "GROUP", "ROLE"][randomInt(4)] || "ALL",
+    scope: scope,
     type:
       ["系统公告", "部门通知", "全员信", "通知"][randomInt(4)] || "系统公告",
     sender: "admin",
-    targets: targets.filter((_, index) => index < randomInt(5)),
+    targets:
+      scope === "ALL"
+        ? []
+        : random > 0
+          ? targets.filter((_, index) => index < randomInt(5))
+          : [],
     status: ["DRAFT", "PUBLISHED", "REVOKED"][random] || "DRAFT",
     body: "This is the message body, Do you know what append with the system, it'is very nice, do you like it?",
     publishedAt: random === 1 ? new Date() : null
