@@ -20,6 +20,22 @@
                 val => (val && val.length > 0) || $t('placeholder.inputText')
               ]"
             />
+
+            <q-select
+              outlined
+              dense
+              options-dense
+              v-model="form.schemaId"
+              :options="templates"
+              option-value="id"
+              option-label="name"
+              emit-value
+              map-options
+              :disable="!!form.id"
+              :label="$t('label.template')"
+              lazy-rules
+              :rules="[val => val !== null || $t('placeholder.selectText')]"
+            />
           </q-card-section>
 
           <q-card-actions align="right">
@@ -196,8 +212,9 @@ import {
   removeReport,
   retrieveReports
 } from "@/api/docs/reports";
+import { retrieveTemplates } from "@/api/docs/templates";
 import SheetRender from "@/components/SheetRender.vue";
-import type { Report, Filter, Pagination } from "@/types";
+import type { Report, Filter, Pagination, Template } from "@/types";
 import { exportTable, actionIcon, hasAction } from "@/utils";
 import type { QTable, QTableColumn, QTableProps } from "quasar";
 import { Dialog, Notify } from "quasar";
@@ -223,6 +240,7 @@ const initialValues: Report = {
   schemaId: null
 };
 const form = ref<Report>({ ...initialValues });
+const templates = ref<Array<Template>>([]);
 
 const pagination = ref({
   sortBy: "",
@@ -244,9 +262,22 @@ const columns: QTableColumn<Report>[] = [
   { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
-onMounted(() => {
+onMounted(async () => {
   refresh();
+  await loadTemplates();
 });
+
+async function loadTemplates() {
+  const templateFilter: Filter<Template> = {
+    type: { op: "eq", value: "EXCEL" }
+  };
+  try {
+    const res = await retrieveTemplates({ page: 1, size: 99 }, templateFilter);
+    templates.value = res.data.content;
+  } catch {
+    templates.value = [];
+  }
+}
 
 /**
  * 查询列表

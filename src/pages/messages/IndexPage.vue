@@ -1,47 +1,116 @@
 <template>
   <q-page padding>
     <q-dialog v-model="visible" persistent>
-      <q-card>
-        <q-card-section class="flex items-center q-pb-none">
-          <div class="text-h6">{{ $t("page.operationLogs") }}</div>
-          <q-space />
-          <q-btn :icon="actionIcon('cancel')" flat round dense v-close-popup />
-        </q-card-section>
+      <q-card style="min-width: 34em">
+        <q-form @submit="onSubmit">
+          <q-card-section>
+            <div class="text-h6">{{
+              form.id ? $t("action.modify") : $t("action.create")
+            }}</div>
+          </q-card-section>
 
-        <q-card-section>
-          <q-input
-            outlined
-            dense
-            v-model="form.title"
-            :label="$t('label.title')"
-            lazy-rules
-            :rules="[
-              val => (val && val.length > 0) || $t('placeholder.inputText')
-            ]"
-          />
+          <q-card-section>
+            <q-input
+              outlined
+              dense
+              v-model="form.title"
+              :label="$t('label.title')"
+              lazy-rules
+              :rules="[
+                val => (val && val.length > 0) || $t('placeholder.inputText')
+              ]"
+            />
 
-          <q-input
-            outlined
-            dense
-            v-model="form.type"
-            :label="$t('label.title')"
-            lazy-rules
-            :rules="[
-              val => (val && val.length > 0) || $t('placeholder.inputText')
-            ]"
-          />
+            <div class="row q-col-gutter-x-md">
+              <q-select
+                outlined
+                dense
+                options-dense
+                v-model="form.type"
+                :options="typeOptions"
+                option-value="name"
+                option-label="name"
+                emit-value
+                map-options
+                :label="$t('label.type')"
+                class="col-6"
+                lazy-rules
+                :rules="[
+                  val => (val && val.length > 0) || $t('placeholder.selectText')
+                ]"
+              />
+              <q-select
+                outlined
+                dense
+                options-dense
+                v-model="form.scope"
+                :options="scopeOptions"
+                emit-value
+                :disable="!!form.id"
+                :label="$t('label.scope')"
+                class="col-6"
+                lazy-rules
+                :rules="[
+                  val => (val && val.length > 0) || $t('placeholder.selectText')
+                ]"
+                @update:model-value="onScopeChange"
+              />
+            </div>
 
-          <q-input
-            outlined
-            dense
-            v-model="form.scope"
-            :label="$t('label.scope')"
-            lazy-rules
-            :rules="[
-              val => (val && val.length > 0) || $t('placeholder.inputText')
-            ]"
-          />
-        </q-card-section>
+            <q-select
+              outlined
+              dense
+              options-dense
+              multiple
+              use-chips
+              v-model="form.targets"
+              :options="targetOptions"
+              option-value="value"
+              option-label="label"
+              emit-value
+              map-options
+              :use-input="form.scope === 'USER' || form.scope === 'ROLE'"
+              :disable="form.scope === 'ALL'"
+              :label="$t('label.targets')"
+              :rules="[
+                val =>
+                  form.scope === 'ALL' ||
+                  (val && val.length > 0) ||
+                  $t('placeholder.selectText')
+              ]"
+              @filter="onFilterTargets"
+            />
+
+            <q-input
+              outlined
+              dense
+              v-model="form.body"
+              type="textarea"
+              :label="$t('label.body')"
+              lazy-rules
+              :rules="[
+                val => (val && val.length > 0) || $t('placeholder.inputText')
+              ]"
+            />
+          </q-card-section>
+
+          <q-card-actions align="right">
+            <q-btn
+              title="cancel"
+              type="reset"
+              unelevated
+              :label="$t('action.cancel')"
+              v-close-popup
+            />
+            <q-btn
+              title="submit"
+              type="submit"
+              flat
+              :label="$t('action.submit')"
+              color="primary"
+            />
+          </q-card-actions>
+        </q-form>
       </q-card>
     </q-dialog>
 
@@ -233,9 +302,27 @@
 </template>
 
 <script setup lang="ts">
-import { removeMessage, retrieveMessages } from "@/api/messages";
-import type { Filter, Message, MessageTarget, Pagination } from "@/types";
-import { messageStatus, messageScopeTypes } from "@/constants";
+import {
+  createMessage,
+  modifyMessage,
+  removeMessage,
+  retrieveMessages
+} from "@/api/messages";
+import { retrieveDictionarySubset } from "@/api/dictionaries";
+import { retrieveGroupTree } from "@/api/system/groups";
+import { retrieveRoles } from "@/api/system/roles";
+import { retrieveUsers } from "@/api/system/users";
+import type {
+  Dictionary,
+  Filter,
+  Message,
+  MessageTarget,
+  Pagination,
+  Role,
+  TreeNode,
+  User
+} from "@/types";
+import { DICT_KEY, messageStatus, messageScopeTypes } from "@/constants";
 import { actionIcon, hasAction, visibleArray } from "@/utils";
 import type { QTable, QTableColumn, QTableProps } from "quasar";
 import { Dialog, Notify, date } from "quasar";
@@ -252,9 +339,15 @@ const filter = reactive<Filter<Message>>({
 });
 const loading = ref<boolean>(false);
 
+const typeOptions = ref<Array<Dictionary>>([]);
+const targetOptions = ref<Array<{ label: string; value: number }>>([]);
+const groupOptions = ref<Array<{ label: string; value: number }>>([]);
+const scopeOptions = Object.keys(messageScopeTypes);
+
 const initialValues: Message = {
   id: null,
   title: "",
+  body: "",
   scope: "ALL",
   type: null,
   targets: []
@@ -286,8 +379,15 @@ const columns: QTableColumn<Message>[] = [
   { name: "id", label: "actions", align: "center", field: "id" }
 ];
 
-onMounted(() => {
+onMounted(async () => {
   tableRef.value?.requestServerInteraction();
+
+  try {
+    const res = await retrieveDictionarySubset(DICT_KEY.MESSAGE_TYPE ?? 700);
+    typeOptions.value = res.data;
+  } catch {
+    typeOptions.value = [];
+  }
 });
 
 /**
@@ -326,16 +426,135 @@ function refresh() {
   tableRef.value?.requestServerInteraction();
 }
 
-async function showRow(row: Message) {
-  form.value = { ...row };
-
-  visible.value = true;
+function showRow(row: Message) {
+  saveRow(row);
 }
 
 function saveRow(row?: Message) {
-  form.value = row ? { ...row } : { ...initialValues };
+  if (row) {
+    const targetIds = row.targets
+      ? row.targets.map(target =>
+          typeof target === "number" ? target : target.id
+        )
+      : [];
+    form.value = { ...row, targets: targetIds };
+  } else {
+    form.value = { ...initialValues, targets: [] };
+  }
 
+  searchTargets("");
   visible.value = true;
+}
+
+function flattenTree(nodes: Array<TreeNode>): Array<{
+  label: string;
+  value: number;
+}> {
+  const result: Array<{ label: string; value: number }> = [];
+  nodes.forEach(node => {
+    if (node.id) {
+      result.push({ label: node.name, value: Number(node.id) });
+    }
+    if (node.children && node.children.length > 0) {
+      result.push(...flattenTree(node.children));
+    }
+  });
+  return result;
+}
+
+async function searchTargets(value: string) {
+  switch (form.value.scope) {
+    case "USER":
+      try {
+        const filter: Filter<User> = {
+          fullName: { op: "like", value },
+          enabled: { op: "eq", value: true }
+        };
+        const res = await retrieveUsers({ page: 1, size: 10 }, filter);
+        targetOptions.value = res.data.content.map((row: User) => ({
+          label: row.fullName,
+          value: row.id!
+        }));
+      } catch {
+        targetOptions.value = [];
+      }
+      break;
+
+    case "GROUP":
+      try {
+        if (groupOptions.value.length === 0) {
+          const res = await retrieveGroupTree();
+          groupOptions.value = flattenTree(res.data);
+        }
+        targetOptions.value = value
+          ? groupOptions.value.filter(item =>
+              item.label.toLowerCase().includes(value.toLowerCase())
+            )
+          : groupOptions.value;
+      } catch {
+        targetOptions.value = [];
+      }
+      break;
+
+    case "ROLE":
+      try {
+        const filter: Filter<Role> = {
+          name: { op: "like", value },
+          enabled: { op: "eq", value: true }
+        };
+        const res = await retrieveRoles({ page: 1, size: 10 }, filter);
+        targetOptions.value = res.data.content.map((row: Role) => ({
+          label: row.name,
+          value: row.id!
+        }));
+      } catch {
+        targetOptions.value = [];
+      }
+      break;
+
+    default:
+      targetOptions.value = [];
+  }
+}
+
+async function onFilterTargets(
+  value: string,
+  update: (fn: () => void) => void
+) {
+  await searchTargets(value);
+  update(() => {});
+}
+
+function onScopeChange(value: string) {
+  form.value.targets = [];
+  if (value !== "ALL") {
+    searchTargets("");
+  }
+}
+
+async function onSubmit() {
+  try {
+    if (form.value.id) {
+      await modifyMessage(form.value.id, form.value);
+    } else {
+      await createMessage(form.value);
+    }
+    visible.value = false;
+    Notify.create({
+      message: t("message.success", {
+        action: form.value.id ? t("action.modify") : t("action.create")
+      }),
+      type: "positive"
+    });
+    refresh();
+  } catch {
+    Notify.create({
+      message: t("message.error", {
+        action: form.value.id ? t("action.modify") : t("action.create")
+      }),
+      type: "negative"
+    });
+  }
 }
 
 function removeRow(id: number, title: string) {

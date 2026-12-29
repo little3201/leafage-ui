@@ -1,54 +1,94 @@
 <template>
   <q-page padding>
-    <q-dialog v-model="visible" persistent>
+    <q-dialog v-model="createVisible" persistent>
       <q-card style="min-width: 25em">
-        <q-form @submit="onSubmit">
-          <q-card-section class="flex items-center q-pb-none">
-            <div class="text-h6">{{ $t("page.files") }}</div>
-            <q-space />
-            <q-btn
-              :icon="actionIcon('cancel')"
-              flat
-              round
-              dense
-              v-close-popup
-              class="q-pr-none"
-            />
+        <q-form @submit="onCreateSubmit">
+          <q-card-section>
+            <div class="text-h6">
+              {{ $t("action.create") }}{{ $t("label.directory") }}
+            </div>
           </q-card-section>
 
           <q-card-section>
-            <div class="row flex-center q-gutter-md">
-              <q-img
-                v-if="row.contentType && row.contentType.includes('image')"
-                :src="row.path"
-              />
-              <q-icon v-else name="sym_r_docs" size="80px" />
-            </div>
-
-            <div class="q-gutter-md q-mt-md">
-              <p
-                ><strong>{{ $t("label.name") }}</strong>
-                {{ row.name }}
-              </p>
-              <p
-                ><strong>{{ $t("label.size") }}</strong>
-                {{ humanStorageSize(row.size) }}
-              </p>
-              <p
-                ><strong>{{ $t("label.contentType") }}</strong>
-                {{ row.contentType }}
-              </p>
-              <p
-                ><strong>{{ $t("label.lastModifiedDate") }}</strong>
-                {{
-                  row.lastModifiedDate
-                    ? date.formatDate(row.lastModifiedDate, "YYYY-MM-DD HH:mm")
-                    : "-"
-                }}
-              </p>
-            </div>
+            <q-input
+              outlined
+              dense
+              v-model="form.name"
+              :label="$t('label.name')"
+              lazy-rules
+              :rules="[
+                val => (val && val.length > 0) || $t('placeholder.inputText')
+              ]"
+            />
           </q-card-section>
+
+          <q-card-actions align="right">
+            <q-btn
+              title="cancel"
+              type="reset"
+              unelevated
+              :label="$t('action.cancel')"
+              v-close-popup
+            />
+            <q-btn
+              title="submit"
+              type="submit"
+              flat
+              :label="$t('action.submit')"
+              color="primary"
+            />
+          </q-card-actions>
         </q-form>
+      </q-card>
+    </q-dialog>
+
+    <q-dialog v-model="visible" persistent>
+      <q-card style="min-width: 25em">
+        <q-card-section class="flex items-center q-pb-none">
+          <div class="text-h6">{{ $t("page.files") }}</div>
+          <q-space />
+          <q-btn
+            :icon="actionIcon('cancel')"
+            flat
+            round
+            dense
+            v-close-popup
+            class="q-pr-none"
+          />
+        </q-card-section>
+
+        <q-card-section>
+          <div class="row flex-center q-gutter-md">
+            <q-img
+              v-if="row.contentType && row.contentType.includes('image')"
+              :src="row.path"
+            />
+            <q-icon v-else name="sym_r_docs" size="80px" />
+          </div>
+
+          <div class="q-gutter-md q-mt-md">
+            <p
+              ><strong>{{ $t("label.name") }}</strong>
+              {{ row.name }}
+            </p>
+            <p
+              ><strong>{{ $t("label.size") }}</strong>
+              {{ humanStorageSize(row.size) }}
+            </p>
+            <p
+              ><strong>{{ $t("label.contentType") }}</strong>
+              {{ row.contentType }}
+            </p>
+            <p
+              ><strong>{{ $t("label.lastModifiedDate") }}</strong>
+              {{
+                row.lastModifiedDate
+                  ? date.formatDate(row.lastModifiedDate, "YYYY-MM-DD HH:mm")
+                  : "-"
+              }}
+            </p>
+          </div>
+        </q-card-section>
       </q-card>
     </q-dialog>
 
@@ -218,6 +258,16 @@
               @click="refresh"
             />
             <q-btn
+              v-if="hasAction($route.name, 'create')"
+              title="create"
+              round
+              padding="xs"
+              color="primary"
+              :disable="loading"
+              :icon="actionIcon('create')"
+              @click="createRow"
+            />
+            <q-btn
               v-if="hasAction($route.name, 'upload')"
               title="upload"
               round
@@ -341,6 +391,7 @@
 
 <script setup lang="ts">
 import {
+  createDirectory,
   downloadFile,
   enableFile,
   disableFile,
@@ -360,6 +411,7 @@ const { t } = useI18n();
 const { humanStorageSize } = format;
 const userStore = useUserStore();
 const visible = ref<boolean>(false);
+const createVisible = ref<boolean>(false);
 const uploadVisible = ref<boolean>(false);
 
 const tableRef = ref<QTable>();
@@ -382,6 +434,7 @@ const initialValues: FileRecord = {
   directory: false
 };
 const row = ref<FileRecord>({ ...initialValues });
+const form = ref<FileRecord>({ ...initialValues });
 
 const pagination = ref({
   sortBy: "",
@@ -484,6 +537,28 @@ async function showRow(data: FileRecord) {
   visible.value = true;
 }
 
+function createRow() {
+  form.value = { ...initialValues, superiorId: currentRowId.value };
+  createVisible.value = true;
+}
+
+async function onCreateSubmit() {
+  try {
+    await createDirectory(currentRowId.value, form.value.name);
+    createVisible.value = false;
+    Notify.create({
+      message: t("message.success", { action: t("action.create") }),
+      type: "positive"
+    });
+    refresh();
+  } catch {
+    Notify.create({
+      message: t("message.error", { action: t("action.create") }),
+      type: "negative"
+    });
+  }
+}
+
 function uploadRow() {
   uploadVisible.value = true;
 }
@@ -502,7 +577,7 @@ async function onUpload(files: readonly File[]) {
     throw new Error("No file provided");
   }
   try {
-    const res = await uploadFile(files[0]);
+    const res = await uploadFile(files[0], currentRowId.value);
     return res.data;
   } catch {
     Notify.create({

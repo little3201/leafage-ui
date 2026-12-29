@@ -60,6 +60,59 @@
       </q-card>
     </q-dialog>
 
+    <q-dialog v-model="formVisible" persistent>
+      <q-card style="min-width: 25em">
+        <q-form @submit="onSubmit">
+          <q-card-section>
+            <div class="text-h6">{{
+              form.id ? $t("action.modify") : $t("action.create")
+            }}</div>
+          </q-card-section>
+
+          <q-card-section>
+            <q-input
+              outlined
+              dense
+              v-model="form.name"
+              :label="$t('label.name')"
+              lazy-rules
+              :rules="[
+                val => (val && val.length > 0) || $t('placeholder.inputText')
+              ]"
+            />
+
+            <q-input
+              outlined
+              dense
+              v-model="form.cronExpression"
+              :label="$t('label.cronExpression')"
+              lazy-rules
+              :rules="[
+                val => (val && val.length > 0) || $t('placeholder.inputText')
+              ]"
+            />
+          </q-card-section>
+
+          <q-card-actions align="right">
+            <q-btn
+              title="cancel"
+              type="reset"
+              unelevated
+              :label="$t('action.cancel')"
+              v-close-popup
+            />
+            <q-btn
+              title="submit"
+              type="submit"
+              flat
+              :label="$t('action.submit')"
+              color="primary"
+            />
+          </q-card-actions>
+        </q-form>
+      </q-card>
+    </q-dialog>
+
     <q-table
       ref="tableRef"
       flat
@@ -101,6 +154,17 @@
         />
       </template>
       <template v-slot:top-right>
+        <q-btn
+          v-if="hasAction($route.name, 'create')"
+          title="create"
+          round
+          padding="xs"
+          color="primary"
+          class="q-mx-sm"
+          :disable="loading"
+          :icon="actionIcon('create')"
+          @click="saveRow()"
+        />
         <q-btn
           v-if="hasAction($route.name, 'clear')"
           title="clear"
@@ -244,6 +308,8 @@
 
 <script setup lang="ts">
 import {
+  createScheduler,
+  modifyScheduler,
   enableScheduler,
   disableScheduler,
   removeScheduler,
@@ -259,6 +325,7 @@ import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
 const visible = ref<boolean>(false);
+const formVisible = ref<boolean>(false);
 
 const tableRef = ref<QTable>();
 const rows = ref<Array<Scheduler>>([]);
@@ -274,6 +341,7 @@ const initialValues: Scheduler = {
   cronExpression: ""
 };
 const row = ref<Scheduler>({ ...initialValues });
+const form = ref<Scheduler>({ ...initialValues });
 
 const pagination = ref({
   sortBy: "",
@@ -350,10 +418,35 @@ function refresh() {
   tableRef.value?.requestServerInteraction();
 }
 
-async function saveRow(data: Scheduler) {
-  row.value = data ? { ...data } : { ...initialValues };
+function saveRow(data?: Scheduler) {
+  form.value = data ? { ...data } : { ...initialValues };
 
-  visible.value = true;
+  formVisible.value = true;
+}
+
+async function onSubmit() {
+  try {
+    if (form.value.id) {
+      await modifyScheduler(form.value.id, form.value);
+    } else {
+      await createScheduler(form.value);
+    }
+    formVisible.value = false;
+    Notify.create({
+      message: t("message.success", {
+        action: form.value.id ? t("action.modify") : t("action.create")
+      }),
+      type: "positive"
+    });
+    refresh();
+  } catch {
+    Notify.create({
+      message: t("message.error", {
+        action: form.value.id ? t("action.modify") : t("action.create")
+      }),
+      type: "negative"
+    });
+  }
 }
 
 async function showRow(data: Scheduler) {

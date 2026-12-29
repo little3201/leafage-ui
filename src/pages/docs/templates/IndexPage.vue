@@ -20,6 +20,22 @@
                 val => (val && val.length > 0) || $t('placeholder.inputText')
               ]"
             />
+
+            <q-select
+              outlined
+              dense
+              options-dense
+              v-model="form.type"
+              :options="typeOptions"
+              emit-value
+              map-options
+              :disable="!!form.id"
+              :label="$t('label.type')"
+              lazy-rules
+              :rules="[
+                val => (val && val.length > 0) || $t('placeholder.selectText')
+              ]"
+            />
           </q-card-section>
 
           <q-card-actions align="right">
@@ -230,6 +246,7 @@ const initialValues: Template = {
   version: 1
 };
 const form = ref<Template>({ ...initialValues });
+const typeOptions = ["WORD", "EXCEL"];
 
 const pagination = ref({
   sortBy: "",
