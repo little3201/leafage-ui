@@ -23,7 +23,7 @@ export async function signIn() {
     code_challenge_method: "S256"
   });
 
-  if (import.meta.env.DEV) {
+  if (!import.meta.env.DEV) {
     try {
       const res = await api.get(SERVER_URL.AUTHORIZE, {
         params
@@ -79,7 +79,7 @@ export async function signOut(idToken: string) {
     post_logout_redirect_uri: `${window.location.origin}`
   });
 
-  if (import.meta.env.DEV) {
+  if (!import.meta.env.DEV) {
     try {
       const res = await api.post(SERVER_URL.LOGOUT, params);
       window.location.replace(res.request.responseURL);

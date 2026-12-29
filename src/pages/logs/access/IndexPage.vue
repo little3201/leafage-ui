@@ -160,7 +160,7 @@
             rounded
             no-caps
             color="primary"
-            @click="showRow(props.row.id)"
+            @click="showRow(props.row)"
           >
             <q-badge
               :color="methodTypes[props.row.httpMethod]"
